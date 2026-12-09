@@ -1,4 +1,43 @@
 # graphql/professeur.graphql — responsable : A
 type Professeur {
   id: ID!
+  nom: String!
+  prenom: String!
+  email: String!
+  telephone: String
+  specialite: String
+  taux_horaire: Float
+  created_at: DateTime!
+  updated_at: DateTime!
+  deleted_at: DateTime
+}
+
+input CreateProfesseurInput {
+  nom: String! @rules(apply: ["required", "max:100"])
+  prenom: String! @rules(apply: ["required", "max:100"])
+  email: String! @rules(apply: ["required", "email", "unique:professeurs,email,NULL,id,deleted_at,NULL"])
+  telephone: String
+  specialite: String
+  taux_horaire: Float @rules(apply: ["nullable", "numeric", "min:0"])
+}
+
+input UpdateProfesseurInput {
+  nom: String @rules(apply: ["max:100"])
+  prenom: String @rules(apply: ["max:100"])
+  email: String @rules(apply: ["email"])
+  telephone: String
+  specialite: String
+  taux_horaire: Float @rules(apply: ["nullable", "numeric", "min:0"])
+}
+
+extend type Query {
+  professeurs: [Professeur!]! @all @softDeletes
+  professeur(id: ID! @eq): Professeur @find @softDeletes
+}
+
+extend type Mutation {
+  createProfesseur(input: CreateProfesseurInput! @spread): Professeur! @create
+  updateProfesseur(id: ID!, input: UpdateProfesseurInput! @spread): Professeur @update
+  deleteProfesseur(id: ID! @whereKey): Professeur @delete
+  restoreProfesseur(id: ID! @whereKey): Professeur @restore
 }
