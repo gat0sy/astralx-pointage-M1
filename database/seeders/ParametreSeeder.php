@@ -8,7 +8,8 @@ use Illuminate\Database\Seeder;
 class ParametreSeeder extends Seeder
 {
     /**
-     * Idempotent : updateOrCreate permet de relancer le seeder sans doublon.
+     * Idempotent : firstOrCreate crée les clés absentes sans écraser
+     * une valeur modifiée depuis l'API.
      */
     public function run(): void
     {
@@ -18,7 +19,7 @@ class ParametreSeeder extends Seeder
         ];
 
         foreach ($valeurs as $v) {
-            Parametre::updateOrCreate(['cle' => $v['cle']], $v);
+            Parametre::firstOrCreate(['cle' => $v['cle']], $v);
         }
     }
 }
