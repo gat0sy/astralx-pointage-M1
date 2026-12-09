@@ -1,6 +1,8 @@
 # Conventions du projet
 
-À lire avant d'écrire du code. En cas de doute, demander à A avant de coder.
+Le schéma de la base : docs/MCD_pointage.svg
+
+À lire avant d'écrire du code. En cas de doute, demander au développeur A avant de coder.
 
 ## Suppression logique (obligatoire)
 
@@ -18,10 +20,22 @@ Rien n'est jamais supprimé physiquement.
 - Une colonne unique = un index unique **partiel** `WHERE deleted_at IS NULL` (déjà créé dans les migrations).
 - Règle de validation correspondante : `unique:table,colonne,NULL,id,deleted_at,NULL`.
 
+## Contraintes en base
+
+Contraintes CHECK posées par les migrations (PostgreSQL) :
+
+- `affectations.jour_semaine` entre 1 et 7 ;
+- `affectations.heure_fin > heure_debut` ;
+- `affectations.date_fin >= date_debut` ;
+- `pointages.statut` ∈ {`ACCEPTE`, `REFUSE`} ;
+- `factures.mois` au format `AAAA-MM`.
+
+En violer une renvoie une erreur PostgreSQL (`Internal server error` côté GraphQL), pas un message de validation Lighthouse. Valider ces règles avant l'écriture (`@rules` ou dans le service) pour renvoyer un message clair.
+
 ## Migrations
 
-- **Seul A crée et modifie les migrations.** B et C écrivent modèles, fichiers `.graphql` et logique.
-- Besoin d'une colonne ? Le demander à A, ne pas éditer une migration fusionnée.
+- **Seul le développeur A crée et modifie les migrations.** Les développeurs B et C écrivent modèles, fichiers `.graphql` et logique.
+- Besoin d'une colonne ? Le demander au développeur A, ne pas éditer une migration fusionnée.
 - Laravel devine mal certains noms français : les modèles déclarent `protected $table = 'cours';` (`Cours`) et `protected $table = 'lignes_facture';` (`LigneFacture`).
 
 ## GraphQL (Lighthouse)
@@ -46,5 +60,5 @@ Rien n'est jamais supprimé physiquement.
 ## Git
 
 - `main` est protégée. Une branche par module : `feature/<module>`.
-- Chaque PR est relue par une autre personne. Seul A fusionne.
+- Chaque PR est relue par une autre personne. Seul le développeur A fusionne.
 - `git pull` sur `main` avant de créer sa branche.
