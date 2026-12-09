@@ -1,0 +1,4 @@
+# graphql/affectation.graphql — responsable : B
+type Affectation {
+  id: ID!
+}

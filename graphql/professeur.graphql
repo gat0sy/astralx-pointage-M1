@@ -1,0 +1,4 @@
+# graphql/professeur.graphql — responsable : A
+type Professeur {
+  id: ID!
+}

@@ -1,0 +1,4 @@
+# graphql/facture.graphql — responsable : A
+type Facture {
+  id: ID!
+}
