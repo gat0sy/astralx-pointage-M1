@@ -1,0 +1,4 @@
+# graphql/pointage.graphql — responsable : C
+type Pointage {
+  id: ID!
+}

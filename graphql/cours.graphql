@@ -1,0 +1,4 @@
+# graphql/cours.graphql — responsable : B
+type Cours {
+  id: ID!
+}

@@ -1,0 +1,4 @@
+# graphql/parametre.graphql — responsable : A
+type Parametre {
+  id: ID!
+}

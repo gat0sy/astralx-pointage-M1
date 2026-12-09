@@ -1,0 +1,223 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="940" viewBox="0 0 1200 940" font-family="DejaVu Sans, Arial, sans-serif" xmlns:c2pa="http://c2pa.org/manifest">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="600" y="24" text-anchor="middle" font-size="18" font-weight="bold" fill="#1f3a5f">MCD — Système de gestion des pointages (astralx-pointage-M1)</text>
+<path d="M340 83 H395 V365 H450" fill="none" stroke="#6b7280" stroke-width="1.6"/>
+<text x="348" y="77" font-size="13" font-weight="bold" fill="#b45309">1</text>
+<text x="436" y="359" font-size="13" font-weight="bold" fill="#b45309">n</text>
+<path d="M600 146 V300" fill="none" stroke="#6b7280" stroke-width="1.6"/>
+<text x="607" y="164" font-size="13" font-weight="bold" fill="#b45309">1</text>
+<text x="607" y="294" font-size="13" font-weight="bold" fill="#b45309">n</text>
+<path d="M860 83 H805 V409 H750" fill="none" stroke="#6b7280" stroke-width="1.6"/>
+<text x="846" y="77" font-size="13" font-weight="bold" fill="#b45309">1</text>
+<text x="756" y="403" font-size="13" font-weight="bold" fill="#b45309">n</text>
+<path d="M600 538 V600" fill="none" stroke="#6b7280" stroke-width="1.6"/>
+<text x="607" y="556" font-size="13" font-weight="bold" fill="#b45309">1</text>
+<text x="607" y="594" font-size="13" font-weight="bold" fill="#b45309">n</text>
+<path d="M190 234 V300" fill="none" stroke="#6b7280" stroke-width="1.6"/>
+<text x="197" y="252" font-size="13" font-weight="bold" fill="#b45309">1</text>
+<text x="197" y="294" font-size="13" font-weight="bold" fill="#b45309">n</text>
+<path d="M190 472 V600" fill="none" stroke="#6b7280" stroke-width="1.6"/>
+<text x="197" y="490" font-size="13" font-weight="bold" fill="#b45309">1</text>
+<text x="197" y="594" font-size="13" font-weight="bold" fill="#b45309">n</text>
+<path d="M450 643 H395 V687 H340" fill="none" stroke="#6b7280" stroke-width="1.6"/>
+<text x="436" y="637" font-size="13" font-weight="bold" fill="#b45309">1</text>
+<text x="346" y="681" font-size="13" font-weight="bold" fill="#b45309">n</text>
+<rect x="40" y="40" width="300" height="194" rx="6" fill="#ffffff" stroke="#1f3a5f" stroke-width="1.6"/>
+<path d="M40 72 V46 Q40 40 46 40 H334 Q340 40 340 46 V72 Z" fill="#1f3a5f"/>
+<text x="52" y="61" font-size="14" font-weight="bold" fill="#ffffff">professeurs</text>
+<rect x="52" y="76" width="24" height="14" rx="3" fill="#f59e0b"/>
+<text x="64.0" y="87" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#ffffff">PK</text>
+<text x="84" y="87" font-size="12.5" fill="#111827">id</text>
+<text x="328" y="87" text-anchor="end" font-size="11" fill="#6b7280">bigint</text>
+<rect x="41" y="94" width="298" height="22" fill="#f3f6fa"/>
+<text x="84" y="109" font-size="12.5" fill="#111827">nom</text>
+<text x="328" y="109" text-anchor="end" font-size="11" fill="#6b7280">string</text>
+<text x="84" y="131" font-size="12.5" fill="#111827">prenom</text>
+<text x="328" y="131" text-anchor="end" font-size="11" fill="#6b7280">string</text>
+<rect x="41" y="138" width="298" height="22" fill="#f3f6fa"/>
+<rect x="52" y="142" width="16" height="14" rx="3" fill="#059669"/>
+<text x="60.0" y="153" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#ffffff">U</text>
+<text x="84" y="153" font-size="12.5" fill="#111827">email</text>
+<text x="328" y="153" text-anchor="end" font-size="11" fill="#6b7280">string</text>
+<rect x="52" y="164" width="16" height="14" rx="3" fill="#9ca3af"/>
+<text x="60.0" y="175" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#ffffff">?</text>
+<text x="84" y="175" font-size="12.5" fill="#111827">telephone</text>
+<text x="328" y="175" text-anchor="end" font-size="11" fill="#6b7280">string</text>
+<rect x="41" y="182" width="298" height="22" fill="#f3f6fa"/>
+<rect x="52" y="186" width="16" height="14" rx="3" fill="#9ca3af"/>
+<text x="60.0" y="197" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#ffffff">?</text>
+<text x="84" y="197" font-size="12.5" fill="#111827">specialite</text>
+<text x="328" y="197" text-anchor="end" font-size="11" fill="#6b7280">string</text>
+<rect x="52" y="208" width="16" height="14" rx="3" fill="#9ca3af"/>
+<text x="60.0" y="219" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#ffffff">?</text>
+<text x="84" y="219" font-size="12.5" fill="#111827">taux_horaire</text>
+<text x="328" y="219" text-anchor="end" font-size="11" fill="#6b7280">decimal(10,2)</text>
+<rect x="450" y="40" width="300" height="106" rx="6" fill="#ffffff" stroke="#1f3a5f" stroke-width="1.6"/>
+<path d="M450 72 V46 Q450 40 456 40 H744 Q750 40 750 46 V72 Z" fill="#1f3a5f"/>
+<text x="462" y="61" font-size="14" font-weight="bold" fill="#ffffff">cours</text>
+<rect x="462" y="76" width="24" height="14" rx="3" fill="#f59e0b"/>
+<text x="474.0" y="87" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#ffffff">PK</text>
+<text x="494" y="87" font-size="12.5" fill="#111827">id</text>
+<text x="738" y="87" text-anchor="end" font-size="11" fill="#6b7280">bigint</text>
+<rect x="451" y="94" width="298" height="22" fill="#f3f6fa"/>
+<rect x="462" y="98" width="16" height="14" rx="3" fill="#059669"/>
+<text x="470.0" y="109" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#ffffff">U</text>
+<text x="494" y="109" font-size="12.5" fill="#111827">code</text>
+<text x="738" y="109" text-anchor="end" font-size="11" fill="#6b7280">string</text>
+<text x="494" y="131" font-size="12.5" fill="#111827">intitule</text>
+<text x="738" y="131" text-anchor="end" font-size="11" fill="#6b7280">string</text>
+<rect x="860" y="40" width="300" height="128" rx="6" fill="#ffffff" stroke="#1f3a5f" stroke-width="1.6"/>
+<path d="M860 72 V46 Q860 40 866 40 H1154 Q1160 40 1160 46 V72 Z" fill="#1f3a5f"/>
+<text x="872" y="61" font-size="14" font-weight="bold" fill="#ffffff">classes</text>
+<rect x="872" y="76" width="24" height="14" rx="3" fill="#f59e0b"/>
+<text x="884.0" y="87" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#ffffff">PK</text>
+<text x="904" y="87" font-size="12.5" fill="#111827">id</text>
+<text x="1148" y="87" text-anchor="end" font-size="11" fill="#6b7280">bigint</text>
+<rect x="861" y="94" width="298" height="22" fill="#f3f6fa"/>
+<rect x="872" y="98" width="16" height="14" rx="3" fill="#059669"/>
+<text x="880.0" y="109" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#ffffff">U</text>
+<text x="904" y="109" font-size="12.5" fill="#111827">code</text>
+<text x="1148" y="109" text-anchor="end" font-size="11" fill="#6b7280">string</text>
+<text x="904" y="131" font-size="12.5" fill="#111827">libelle</text>
+<text x="1148" y="131" text-anchor="end" font-size="11" fill="#6b7280">string</text>
+<rect x="861" y="138" width="298" height="22" fill="#f3f6fa"/>
+<rect x="872" y="142" width="16" height="14" rx="3" fill="#9ca3af"/>
+<text x="880.0" y="153" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#ffffff">?</text>
+<text x="904" y="153" font-size="12.5" fill="#111827">niveau</text>
+<text x="1148" y="153" text-anchor="end" font-size="11" fill="#6b7280">string</text>
+<rect x="40" y="300" width="300" height="172" rx="6" fill="#ffffff" stroke="#1f3a5f" stroke-width="1.6"/>
+<path d="M40 332 V306 Q40 300 46 300 H334 Q340 300 340 306 V332 Z" fill="#1f3a5f"/>
+<text x="52" y="321" font-size="14" font-weight="bold" fill="#ffffff">factures</text>
+<rect x="52" y="336" width="24" height="14" rx="3" fill="#f59e0b"/>
+<text x="64.0" y="347" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#ffffff">PK</text>
+<text x="84" y="347" font-size="12.5" fill="#111827">id</text>
+<text x="328" y="347" text-anchor="end" font-size="11" fill="#6b7280">bigint</text>
+<rect x="41" y="354" width="298" height="22" fill="#f3f6fa"/>
+<rect x="52" y="358" width="24" height="14" rx="3" fill="#2563eb"/>
+<text x="64.0" y="369" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#ffffff">FK</text>
+<text x="84" y="369" font-size="12.5" fill="#111827">professeur_id</text>
+<text x="328" y="369" text-anchor="end" font-size="11" fill="#6b7280">bigint</text>
+<text x="84" y="391" font-size="12.5" fill="#111827">mois</text>
+<text x="328" y="391" text-anchor="end" font-size="11" fill="#6b7280">char(7) AAAA-MM</text>
+<rect x="41" y="398" width="298" height="22" fill="#f3f6fa"/>
+<text x="84" y="413" font-size="12.5" fill="#111827">total_heures</text>
+<text x="328" y="413" text-anchor="end" font-size="11" fill="#6b7280">decimal(8,2)</text>
+<text x="84" y="435" font-size="12.5" fill="#111827">taux_horaire</text>
+<text x="328" y="435" text-anchor="end" font-size="11" fill="#6b7280">decimal(10,2)</text>
+<rect x="41" y="442" width="298" height="22" fill="#f3f6fa"/>
+<text x="84" y="457" font-size="12.5" fill="#111827">montant</text>
+<text x="328" y="457" text-anchor="end" font-size="11" fill="#6b7280">decimal(12,2)</text>
+<rect x="450" y="300" width="300" height="238" rx="6" fill="#ffffff" stroke="#1f3a5f" stroke-width="1.6"/>
+<path d="M450 332 V306 Q450 300 456 300 H744 Q750 300 750 306 V332 Z" fill="#1f3a5f"/>
+<text x="462" y="321" font-size="14" font-weight="bold" fill="#ffffff">affectations</text>
+<rect x="462" y="336" width="24" height="14" rx="3" fill="#f59e0b"/>
+<text x="474.0" y="347" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#ffffff">PK</text>
+<text x="494" y="347" font-size="12.5" fill="#111827">id</text>
+<text x="738" y="347" text-anchor="end" font-size="11" fill="#6b7280">bigint</text>
+<rect x="451" y="354" width="298" height="22" fill="#f3f6fa"/>
+<rect x="462" y="358" width="24" height="14" rx="3" fill="#2563eb"/>
+<text x="474.0" y="369" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#ffffff">FK</text>
+<text x="494" y="369" font-size="12.5" fill="#111827">professeur_id</text>
+<text x="738" y="369" text-anchor="end" font-size="11" fill="#6b7280">bigint</text>
+<rect x="462" y="380" width="24" height="14" rx="3" fill="#2563eb"/>
+<text x="474.0" y="391" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#ffffff">FK</text>
+<text x="494" y="391" font-size="12.5" fill="#111827">cours_id</text>
+<text x="738" y="391" text-anchor="end" font-size="11" fill="#6b7280">bigint</text>
+<rect x="451" y="398" width="298" height="22" fill="#f3f6fa"/>
+<rect x="462" y="402" width="24" height="14" rx="3" fill="#2563eb"/>
+<text x="474.0" y="413" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#ffffff">FK</text>
+<text x="494" y="413" font-size="12.5" fill="#111827">classe_id</text>
+<text x="738" y="413" text-anchor="end" font-size="11" fill="#6b7280">bigint</text>
+<text x="494" y="435" font-size="12.5" fill="#111827">jour_semaine</text>
+<text x="738" y="435" text-anchor="end" font-size="11" fill="#6b7280">tinyint 1–7</text>
+<rect x="451" y="442" width="298" height="22" fill="#f3f6fa"/>
+<text x="494" y="457" font-size="12.5" fill="#111827">heure_debut</text>
+<text x="738" y="457" text-anchor="end" font-size="11" fill="#6b7280">time</text>
+<text x="494" y="479" font-size="12.5" fill="#111827">heure_fin</text>
+<text x="738" y="479" text-anchor="end" font-size="11" fill="#6b7280">time</text>
+<rect x="451" y="486" width="298" height="22" fill="#f3f6fa"/>
+<text x="494" y="501" font-size="12.5" fill="#111827">date_debut</text>
+<text x="738" y="501" text-anchor="end" font-size="11" fill="#6b7280">date</text>
+<text x="494" y="523" font-size="12.5" fill="#111827">date_fin</text>
+<text x="738" y="523" text-anchor="end" font-size="11" fill="#6b7280">date</text>
+<rect x="40" y="600" width="300" height="172" rx="6" fill="#ffffff" stroke="#1f3a5f" stroke-width="1.6"/>
+<path d="M40 632 V606 Q40 600 46 600 H334 Q340 600 340 606 V632 Z" fill="#1f3a5f"/>
+<text x="52" y="621" font-size="14" font-weight="bold" fill="#ffffff">lignes_facture</text>
+<rect x="52" y="636" width="24" height="14" rx="3" fill="#f59e0b"/>
+<text x="64.0" y="647" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#ffffff">PK</text>
+<text x="84" y="647" font-size="12.5" fill="#111827">id</text>
+<text x="328" y="647" text-anchor="end" font-size="11" fill="#6b7280">bigint</text>
+<rect x="41" y="654" width="298" height="22" fill="#f3f6fa"/>
+<rect x="52" y="658" width="24" height="14" rx="3" fill="#2563eb"/>
+<text x="64.0" y="669" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#ffffff">FK</text>
+<text x="84" y="669" font-size="12.5" fill="#111827">facture_id</text>
+<text x="328" y="669" text-anchor="end" font-size="11" fill="#6b7280">bigint</text>
+<rect x="52" y="680" width="24" height="14" rx="3" fill="#2563eb"/>
+<text x="64.0" y="691" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#ffffff">FK</text>
+<text x="84" y="691" font-size="12.5" fill="#111827">pointage_id</text>
+<text x="328" y="691" text-anchor="end" font-size="11" fill="#6b7280">bigint</text>
+<rect x="41" y="698" width="298" height="22" fill="#f3f6fa"/>
+<text x="84" y="713" font-size="12.5" fill="#111827">date_cours</text>
+<text x="328" y="713" text-anchor="end" font-size="11" fill="#6b7280">date</text>
+<text x="84" y="735" font-size="12.5" fill="#111827">duree_heures</text>
+<text x="328" y="735" text-anchor="end" font-size="11" fill="#6b7280">decimal(6,2)</text>
+<rect x="41" y="742" width="298" height="22" fill="#f3f6fa"/>
+<text x="84" y="757" font-size="12.5" fill="#111827">montant</text>
+<text x="328" y="757" text-anchor="end" font-size="11" fill="#6b7280">decimal(12,2)</text>
+<rect x="450" y="600" width="300" height="172" rx="6" fill="#ffffff" stroke="#1f3a5f" stroke-width="1.6"/>
+<path d="M450 632 V606 Q450 600 456 600 H744 Q750 600 750 606 V632 Z" fill="#1f3a5f"/>
+<text x="462" y="621" font-size="14" font-weight="bold" fill="#ffffff">pointages</text>
+<rect x="462" y="636" width="24" height="14" rx="3" fill="#f59e0b"/>
+<text x="474.0" y="647" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#ffffff">PK</text>
+<text x="494" y="647" font-size="12.5" fill="#111827">id</text>
+<text x="738" y="647" text-anchor="end" font-size="11" fill="#6b7280">bigint</text>
+<rect x="451" y="654" width="298" height="22" fill="#f3f6fa"/>
+<rect x="462" y="658" width="24" height="14" rx="3" fill="#2563eb"/>
+<text x="474.0" y="669" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#ffffff">FK</text>
+<text x="494" y="669" font-size="12.5" fill="#111827">affectation_id</text>
+<text x="738" y="669" text-anchor="end" font-size="11" fill="#6b7280">bigint</text>
+<text x="494" y="691" font-size="12.5" fill="#111827">date_cours</text>
+<text x="738" y="691" text-anchor="end" font-size="11" fill="#6b7280">date</text>
+<rect x="451" y="698" width="298" height="22" fill="#f3f6fa"/>
+<text x="494" y="713" font-size="12.5" fill="#111827">pointe_at</text>
+<text x="738" y="713" text-anchor="end" font-size="11" fill="#6b7280">datetime</text>
+<text x="494" y="735" font-size="12.5" fill="#111827">statut</text>
+<text x="738" y="735" text-anchor="end" font-size="11" fill="#6b7280">ACCEPTE | REFUSE</text>
+<rect x="451" y="742" width="298" height="22" fill="#f3f6fa"/>
+<rect x="462" y="746" width="16" height="14" rx="3" fill="#9ca3af"/>
+<text x="470.0" y="757" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#ffffff">?</text>
+<text x="494" y="757" font-size="12.5" fill="#111827">motif_refus</text>
+<text x="738" y="757" text-anchor="end" font-size="11" fill="#6b7280">string</text>
+<rect x="860" y="600" width="300" height="128" rx="6" fill="#ffffff" stroke="#1f3a5f" stroke-width="1.6"/>
+<path d="M860 632 V606 Q860 600 866 600 H1154 Q1160 600 1160 606 V632 Z" fill="#1f3a5f"/>
+<text x="872" y="621" font-size="14" font-weight="bold" fill="#ffffff">parametres</text>
+<rect x="872" y="636" width="24" height="14" rx="3" fill="#f59e0b"/>
+<text x="884.0" y="647" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#ffffff">PK</text>
+<text x="904" y="647" font-size="12.5" fill="#111827">id</text>
+<text x="1148" y="647" text-anchor="end" font-size="11" fill="#6b7280">bigint</text>
+<rect x="861" y="654" width="298" height="22" fill="#f3f6fa"/>
+<rect x="872" y="658" width="16" height="14" rx="3" fill="#059669"/>
+<text x="880.0" y="669" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#ffffff">U</text>
+<text x="904" y="669" font-size="12.5" fill="#111827">cle</text>
+<text x="1148" y="669" text-anchor="end" font-size="11" fill="#6b7280">string</text>
+<text x="904" y="691" font-size="12.5" fill="#111827">valeur</text>
+<text x="1148" y="691" text-anchor="end" font-size="11" fill="#6b7280">string</text>
+<rect x="861" y="698" width="298" height="22" fill="#f3f6fa"/>
+<rect x="872" y="702" width="16" height="14" rx="3" fill="#9ca3af"/>
+<text x="880.0" y="713" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#ffffff">?</text>
+<text x="904" y="713" font-size="12.5" fill="#111827">description</text>
+<text x="1148" y="713" text-anchor="end" font-size="11" fill="#6b7280">string</text>
+<rect x="40" y="800" width="1120" height="124" rx="6" fill="#f9fafb" stroke="#d1d5db"/>
+<rect x="56" y="814" width="24" height="14" rx="3" fill="#f59e0b"/><text x="68.0" y="825" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#fff">PK</text>
+<text x="86" y="825" font-size="12" fill="#374151">clé primaire</text>
+<rect x="189.2" y="814" width="24" height="14" rx="3" fill="#2563eb"/><text x="201.2" y="825" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#fff">FK</text>
+<text x="219.2" y="825" font-size="12" fill="#374151">clé étrangère (sans cascade)</text>
+<rect x="428.0" y="814" width="16" height="14" rx="3" fill="#059669"/><text x="436.0" y="825" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#fff">U</text>
+<text x="450.0" y="825" font-size="12" fill="#374151">unique parmi les lignes non supprimées (index partiel WHERE deleted_at IS NULL)</text>
+<rect x="995.4" y="814" width="16" height="14" rx="3" fill="#9ca3af"/><text x="1003.4" y="825" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#fff">?</text>
+<text x="1017.4" y="825" font-size="12" fill="#374151">peut être vide</text>
+<text x="56" y="852" font-size="12" fill="#374151">Chaque table a aussi created_at, updated_at et deleted_at (suppression soft : aucune ligne n'est supprimée physiquement).</text>
+<text x="56" y="871" font-size="12" fill="#374151">Index uniques partiels supplémentaires : pointages (affectation_id, date_cours) WHERE statut = 'ACCEPTE' ; factures (professeur_id, mois).</text>
+<text x="56" y="890" font-size="12" fill="#374151">Contraintes CHECK : jour_semaine entre 1 et 7 · heure_fin &gt; heure_debut · date_fin ≥ date_debut · statut ∈ {ACCEPTE, REFUSE} · mois au format AAAA-MM.</text>
+<text x="56" y="909" font-size="12" fill="#374151">Relations 1–n : un professeur, un cours, une classe → plusieurs affectations ; une affectation → plusieurs pointages ; une facture → plusieurs lignes.</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTpkODVjNDFhNS01YTcyLTRhMjQtYmQ1Ny0yNzU4NjNhOTI1OGYAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaIMg1N49wxUp2U0tdeqYzcIAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDozOTYxZTcxOC01MmYzLTRkMDgtOTk5OC05ZWUxMjkyYmMyZmFscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoljAYa0t4BL6wOVci7WsY7AAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggRRgY1oNPqYEGqskCgVLOcO7VzywkaTdGTgtTDFGf4kakZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaG2uL9CUVdkNzJCvX+lh6A0AAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIBblP1WhmW9Cl0XROrLP4j/xB2Ij7VH4AcviksWbgqARZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GUmYZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmQ4NWM0MWE1LTVhNzItNGEyNC1iZDU3LTI3NTg2M2E5MjU4Zi9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjZjYjBiOWQ5LWU1ZmYtNGVjNy1iMjNjLTU5YWU3MGFjOThlN3JjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCBFGBjWg0+pgQaqyQKBUs5w7tXPLCRpN0ZOC1MMUZ/iRqJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFgguZiJXpCokVNdlCyMOmxqKtj6BuBWBsQNo8yGstVyskeiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggG4G6rBoFKRO2c2q5rBjmOZppmMDmkhRC9z5GbyPWlrt0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQN+0spkMgzkADHv7tyrtZ6StD/d5euCAKNgv2QU8SSryBn+y79tiXhVCcMmKjgfv5+YMTl2kS9GiHOyfzXWIpgY=</c2pa:manifest></metadata></svg>

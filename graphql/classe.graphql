@@ -1,0 +1,4 @@
+# graphql/classe.graphql — responsable : C
+type Classe {
+  id: ID!
+}
