@@ -1,4 +1,37 @@
 # graphql/facture.graphql — responsable : A
 type Facture {
   id: ID!
+  professeur: Professeur! @belongsTo
+  mois: String!
+  total_heures: Float!
+  taux_horaire: Float!
+  "Montant en FCFA entiers."
+  montant: Int!
+  lignes: [LigneFacture!]! @hasMany
+  created_at: DateTime!
+  deleted_at: DateTime
+}
+
+type LigneFacture {
+  id: ID!
+  pointage_id: ID!
+  date_cours: Date!
+  duree_heures: Float!
+  "Montant en FCFA entiers."
+  montant: Int!
+}
+
+extend type Query {
+  factures(professeur_id: ID @eq, mois: String @eq): [Facture!]! @all @softDeletes
+  facture(id: ID! @eq): Facture @find @softDeletes
+}
+
+extend type Mutation {
+  "Sans deleted_at,NULL dans exists : on peut facturer un professeur supprimé depuis."
+  genererFacture(
+    professeur_id: ID! @rules(apply: ["exists:professeurs,id"])
+    mois: String! @rules(apply: ["regex:/^\\d{4}-(0[1-9]|1[0-2])$/"])
+  ): Facture!
+  deleteFacture(id: ID! @whereKey): Facture @delete
+  restoreFacture(id: ID! @whereKey): Facture @restore
 }
