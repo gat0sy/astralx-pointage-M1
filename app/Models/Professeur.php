@@ -36,4 +36,10 @@ class Professeur extends Model
     {
         return $this->hasMany(Affectation::class);
     }
+
+    // Pas de garde de suppression pour les factures : elles restent lisibles via withTrashed().
+    public function factures(): HasMany
+    {
+        return $this->hasMany(Facture::class);
+    }
 }
