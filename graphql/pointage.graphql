@@ -1,4 +1,20 @@
-# graphql/pointage.graphql — responsable : C
 type Pointage {
   id: ID!
+  affectation: Affectation! @belongsTo
+  date_cours: Date!
+  pointe_at: DateTime!
+  statut: String!
+  motif_refus: String
+  created_at: DateTime!
+  deleted_at: DateTime
+}
+
+extend type Query {
+  pointages(affectation_id: ID @eq, statut: String @eq, date_cours: Date @eq): [Pointage!]! @all @softDeletes
+}
+
+extend type Mutation {
+  pointer(affectation_id: ID! @rules(apply: ["required", "integer"])): Pointage!
+  deletePointage(id: ID! @whereKey): Pointage @delete
+  restorePointage(id: ID! @whereKey): Pointage @restore
 }
