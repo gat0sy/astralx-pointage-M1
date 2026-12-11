@@ -1,4 +1,49 @@
-# graphql/affectation.graphql — responsable : B
+# graphql/affectation.graphql — responsable : A (réattribué, initialement B)
 type Affectation {
   id: ID!
+  professeur: Professeur! @belongsTo
+  cours: Cours! @belongsTo
+  classe: Classe! @belongsTo
+  jour_semaine: Int!
+  heure_debut: String!
+  heure_fin: String!
+  date_debut: Date!
+  date_fin: Date!
+  created_at: DateTime!
+  updated_at: DateTime!
+  deleted_at: DateTime
+}
+
+input CreateAffectationInput {
+  professeur_id: ID! @rules(apply: ["required", "exists:professeurs,id,deleted_at,NULL"])
+  cours_id: ID! @rules(apply: ["required", "exists:cours,id,deleted_at,NULL"])
+  classe_id: ID! @rules(apply: ["required", "exists:classes,id,deleted_at,NULL"])
+  jour_semaine: Int! @rules(apply: ["required", "integer", "between:1,7"])
+  heure_debut: String! @rules(apply: ["required", "date_format:H:i"])
+  heure_fin: String! @rules(apply: ["required", "date_format:H:i"])
+  date_debut: Date!
+  date_fin: Date!
+}
+
+input UpdateAffectationInput {
+  professeur_id: ID @rules(apply: ["exists:professeurs,id,deleted_at,NULL"])
+  cours_id: ID @rules(apply: ["exists:cours,id,deleted_at,NULL"])
+  classe_id: ID @rules(apply: ["exists:classes,id,deleted_at,NULL"])
+  jour_semaine: Int @rules(apply: ["integer", "between:1,7"])
+  heure_debut: String @rules(apply: ["date_format:H:i"])
+  heure_fin: String @rules(apply: ["date_format:H:i"])
+  date_debut: Date
+  date_fin: Date
+}
+
+extend type Query {
+  affectations(professeur_id: ID @eq, classe_id: ID @eq, jour_semaine: Int @eq): [Affectation!]! @all @softDeletes
+  affectation(id: ID! @eq): Affectation @find @softDeletes
+}
+
+extend type Mutation {
+  createAffectation(input: CreateAffectationInput! @spread): Affectation! @create
+  updateAffectation(id: ID!, input: UpdateAffectationInput! @spread): Affectation @update
+  deleteAffectation(id: ID! @whereKey): Affectation @delete
+  restoreAffectation(id: ID! @whereKey): Affectation @restore
 }
