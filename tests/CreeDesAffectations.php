@@ -4,29 +4,17 @@ namespace Tests;
 
 use App\Models\Affectation;
 use App\Models\Classe;
+use App\Models\Cours;
 use App\Models\Professeur;
-use Illuminate\Support\Facades\DB;
 
 /**
  * Aide pour les tests qui créent des affectations.
- *
- * Le modèle Cours (développeur B) n'est pas encore sur main : les cours sont
- * insérés directement dans la table. Quand Cours sera fusionné, remplacer le
- * corps de creerCours() par `return Cours::factory()->create()->id;`.
  */
 trait CreeDesAffectations
 {
     protected function creerCours(): int
     {
-        static $n = 0;
-        $n++;
-
-        return DB::table('cours')->insertGetId([
-            'code' => "TEST{$n}",
-            'intitule' => "Cours de test {$n}",
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
+        return Cours::factory()->create()->id;
     }
 
     /**
