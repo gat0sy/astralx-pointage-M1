@@ -1,4 +1,33 @@
+
 # graphql/cours.graphql — responsable : B
+
 type Cours {
   id: ID!
+  code: String!
+  intitule: String!
+  created_at: DateTime!
+  updated_at: DateTime!
+  deleted_at: DateTime
+}
+
+input CreateCoursInput {
+  code: String! @rules(apply: ["required", "max:20", "unique:cours,code,NULL,id,deleted_at,NULL"])
+  intitule: String! @rules(apply: ["required", "max:150"])
+}
+
+input UpdateCoursInput {
+  code: String @rules(apply: ["max:20"])
+  intitule: String @rules(apply: ["max:150"])
+}
+
+extend type Query {
+  cours: [Cours!]! @all @softDeletes
+  coursById(id: ID! @eq): Cours @find @softDeletes
+}
+
+extend type Mutation {
+  createCours(input: CreateCoursInput! @spread): Cours! @create
+  updateCours(id: ID!, input: UpdateCoursInput! @spread): Cours @update
+  deleteCours(id: ID! @whereKey): Cours @delete
+  restoreCours(id: ID! @whereKey): Cours @restore
 }
