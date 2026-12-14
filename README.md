@@ -1,59 +1,399 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Système de gestion des pointages
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+API GraphQL qui gère les professeurs, les cours, les classes, les affectations (emploi du temps), les pointages des professeurs et la facturation mensuelle.
+Projet de groupe ISI Dakar, Master 1.
+Règle centrale : un professeur peut pointer de 30 minutes avant à 30 minutes après le début de son cours.
 
-## About Laravel
+## Sommaire
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+1. [Stack](#1-stack)
+2. [Prérequis](#2-prérequis)
+3. [Installation](#3-installation)
+4. [Modèle de données](#4-modèle-de-données)
+5. [Règles métier](#5-règles-métier)
+6. [Pointage](#6-pointage)
+7. [API par module](#7-api-par-module)
+8. [Exemples](#8-exemples)
+9. [Tests](#9-tests)
+10. [Décisions de conception](#10-décisions-de-conception)
+11. [Équipe](#11-équipe)
+12. [Limites connues / travail restant](#12-limites-connues--travail-restant)
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## 1. Stack
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+| Élément | Choix |
+| --- | --- |
+| Framework | Laravel 12 |
+| PHP | 8.2 ou plus (le `composer.lock` est résolu pour 8.2 grâce à `config.platform.php` dans `composer.json`) |
+| Base de données | PostgreSQL |
+| API | GraphQL avec Lighthouse, interface GraphiQL sur `/graphiql` |
+| Tests | PHPUnit 11 |
 
-## Learning Laravel
+Pas de contrôleur REST : toute l'API est le schéma GraphQL (`graphql/*.graphql`, un fichier par module).
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+## 2. Prérequis
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+- PHP 8.2 ou plus, avec les extensions `pdo_pgsql`, `mbstring`, `xml`, `curl`, `zip`
+- Composer 2
+- PostgreSQL 14 ou plus
 
-## Laravel Sponsors
+## 3. Installation
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+**1. Créer l'utilisateur et les deux bases** (`pointage` pour l'application, `pointage_test` pour les tests), en tant que super-utilisateur PostgreSQL :
 
-### Premium Partners
+```bash
+sudo -u postgres psql -c "CREATE USER pointage WITH PASSWORD 'pointage';"
+sudo -u postgres psql -c "CREATE DATABASE pointage OWNER pointage;"
+sudo -u postgres psql -c "CREATE DATABASE pointage_test OWNER pointage;"
+```
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+**2. Récupérer le projet et installer les dépendances :**
 
-## Contributing
+```bash
+git clone https://github.com/gat0sy/astralx-pointage-M1.git
+cd astralx-pointage-M1
+composer install
+cp .env.example .env
+php artisan key:generate
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+**3. Configurer la base dans `.env` :** renseigner `DB_PASSWORD` (ici `pointage`) et, si PostgreSQL n'écoute pas sur le port 5432, `DB_PORT`.
 
-## Code of Conduct
+```dotenv
+DB_CONNECTION=pgsql
+DB_HOST=127.0.0.1
+DB_PORT=5432
+DB_DATABASE=pointage
+DB_USERNAME=pointage
+DB_PASSWORD=pointage
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+**4. Créer les tables, insérer les paramètres par défaut, lancer le serveur :**
 
-## Security Vulnerabilities
+```bash
+php artisan migrate --seed
+php artisan serve
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+**5. Vérifier :** ouvrir http://localhost:8000/graphiql et exécuter :
 
-## License
+```graphql
+{ ping }
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Réponse attendue :
+
+```json
+{"data":{"ping":"pong"}}
+```
+
+## 4. Modèle de données
+
+![MCD](docs/MCD_pointage.svg)
+
+| Table | Rôle |
+| --- | --- |
+| `professeurs` | Professeurs, avec un taux horaire facultatif (`taux_horaire`) |
+| `parametres` | Paramètres clé / valeur : `tolerance_minutes`, `taux_horaire_defaut` |
+| `cours` | Cours (code, intitulé) |
+| `classes` | Classes (code, libellé, niveau) |
+| `affectations` | Emploi du temps : un professeur, un cours, une classe, un jour de la semaine (1 = lundi … 7 = dimanche), une heure de début et de fin, une période de validité |
+| `pointages` | Pointages d'un professeur pour une affectation et une date : `ACCEPTE` ou `REFUSE` (avec un motif) |
+| `factures` | Factures mensuelles figées : professeur, mois `AAAA-MM`, total d'heures, taux utilisé, montant |
+| `lignes_facture` | Une ligne par pointage facturé : date, durée, montant |
+
+**Suppression logique :** les 8 tables métier ci-dessus ont une colonne `deleted_at`. Aucune de leurs lignes n'est supprimée physiquement. (Les tables techniques de Laravel, `users`, `cache`, `jobs`, n'en ont pas.)
+
+**Index uniques partiels** (`WHERE deleted_at IS NULL`), pour qu'une valeur d'une ligne supprimée puisse être réutilisée :
+
+- `professeurs(email)`, `parametres(cle)`, `cours(code)`, `classes(code)`
+- `factures(professeur_id, mois)` : une seule facture active par professeur et par mois
+- `pointages(affectation_id, date_cours) WHERE statut = 'ACCEPTE'` : un seul pointage accepté par affectation et par jour
+
+**Contraintes CHECK :**
+
+| Table | Contrainte |
+| --- | --- |
+| `affectations` | `jour_semaine` entre 1 et 7 |
+| `affectations` | `heure_fin > heure_debut` |
+| `affectations` | `date_fin >= date_debut` |
+| `pointages` | `statut` vaut `ACCEPTE` ou `REFUSE` |
+| `factures` | `mois` au format `AAAA-MM` |
+
+Aucune clé étrangère n'est en suppression en cascade.
+
+## 5. Règles métier
+
+**Suppression logique partout**
+- Supprimer = renseigner `deleted_at`. Chaque module qui peut supprimer a une mutation `restore…`.
+- Les listes acceptent l'argument `trashed: WITH | ONLY | WITHOUT` (sans argument : seulement les lignes actives).
+- Supprimer un professeur, une classe ou un cours qui a encore des affectations actives est refusé avec un message clair.
+
+**Affectations**
+- Deux affectations du même professeur ou de la même classe ne peuvent pas se chevaucher : même jour, périodes de validité qui se croisent, et horaires qui se recouvrent.
+- Les créneaux qui se touchent sont acceptés (08:00–10:00 puis 10:00–12:00).
+- Une heure de fin avant l'heure de début, ou une date de fin avant la date de début, est refusée avec un message en français.
+
+**Paramétrage**
+- Deux paramètres : `tolerance_minutes` (30) et `taux_horaire_defaut` (5000 FCFA).
+- Leur valeur doit être un nombre entier positif ou nul.
+- Les paramètres ne se suppriment pas, ils se modifient.
+- Le seeder crée les paramètres absents sans jamais écraser une valeur modifiée.
+
+**Facturation**
+- Seuls les pointages `ACCEPTE` et non supprimés du mois comptent. Une affectation supprimée depuis reste facturée (le cours a eu lieu).
+- Durée d'une séance = `heure_fin − heure_debut` de l'affectation.
+- Taux = `taux_horaire` du professeur, sinon `taux_horaire_defaut`.
+- Montants en FCFA entiers : chaque ligne vaut `arrondi(minutes × taux / 60)` ; le total de la facture est la somme des lignes.
+- La facture est figée à la génération : changer un taux ensuite ne la modifie pas.
+- Pour regénérer un mois : supprimer la facture, puis la générer à nouveau.
+
+## 6. Pointage
+
+Le modèle `Pointage` et la table `pointages` existent, mais la mutation `pointer` n'est pas encore sur `main` : l'API ne permet pas encore de pointer. Voir [Limites connues](#12-limites-connues--travail-restant).
+
+La règle que le module implémentera :
+- Fenêtre de pointage : de « début du cours − tolérance » à « début du cours + tolérance », bornes incluses (−30 et +30 minutes acceptés, −31 et +31 refusés).
+- Heure de référence : l'heure du serveur, jamais envoyée par le client.
+- Un seul pointage accepté par affectation et par jour.
+- Les tentatives refusées sont enregistrées avec `statut = REFUSE` et un motif.
+
+## 7. API par module
+
+Tous les champs suivent les noms des colonnes. Les requêtes marquées `trashed` acceptent `trashed: WITH | ONLY | WITHOUT`.
+
+**Santé**
+
+| Opération | Rôle |
+| --- | --- |
+| `ping` (query et mutation) | Renvoie `pong` |
+
+**Professeurs** (`graphql/professeur.graphql`)
+
+| Opération | Rôle |
+| --- | --- |
+| `professeurs` (trashed) | Liste des professeurs |
+| `professeur(id)` (trashed) | Un professeur |
+| `createProfesseur(input)` | Créer (email unique parmi les professeurs actifs) |
+| `updateProfesseur(id, input)` | Modifier |
+| `deleteProfesseur(id)` | Supprimer (refusé s'il a des affectations actives) |
+| `restoreProfesseur(id)` | Restaurer |
+
+**Paramétrage** (`graphql/parametre.graphql`)
+
+| Opération | Rôle |
+| --- | --- |
+| `parametres` | Liste des paramètres |
+| `parametre(cle)` | Un paramètre par sa clé |
+| `updateParametre(id, valeur)` | Modifier une valeur |
+
+**Cours** (`graphql/cours.graphql`)
+
+| Opération | Rôle |
+| --- | --- |
+| `cours` (trashed) | Liste des cours |
+| `coursById(id)` (trashed) | Un cours |
+| `createCours(input)` | Créer (code unique parmi les cours actifs, 20 caractères max.) |
+| `updateCours(id, input)` | Modifier |
+| `deleteCours(id)` | Supprimer (refusé s'il a des affectations actives) |
+| `restoreCours(id)` | Restaurer |
+
+**Classes** (`graphql/classe.graphql`)
+
+| Opération | Rôle |
+| --- | --- |
+| `classes` (trashed) | Liste des classes |
+| `classe(id)` (trashed) | Une classe |
+| `createClasse(input)` | Créer (code unique parmi les classes actives, 20 caractères max.) |
+| `updateClasse(id, input)` | Modifier |
+| `deleteClasse(id)` | Supprimer (refusé s'il reste des affectations actives) |
+| `restoreClasse(id)` | Restaurer |
+
+**Affectations** (`graphql/affectation.graphql`)
+
+| Opération | Rôle |
+| --- | --- |
+| `affectations(professeur_id, classe_id, jour_semaine)` (trashed) | Liste, filtres facultatifs |
+| `affectation(id)` (trashed) | Une affectation, avec `professeur`, `cours` et `classe` |
+| `createAffectation(input)` | Créer (heures au format `HH:MM`, chevauchements refusés) |
+| `updateAffectation(id, input)` | Modifier (mêmes contrôles) |
+| `deleteAffectation(id)` | Supprimer |
+| `restoreAffectation(id)` | Restaurer (refusé si le créneau est pris entre-temps) |
+
+**Facturation** (`graphql/facture.graphql`)
+
+| Opération | Rôle |
+| --- | --- |
+| `factures(professeur_id, mois)` (trashed) | Liste, filtres facultatifs |
+| `facture(id)` (trashed) | Une facture, avec ses `lignes` et son `professeur` |
+| `genererFacture(professeur_id, mois)` | Générer et figer la facture d'un mois (`AAAA-MM`) |
+| `deleteFacture(id)` | Supprimer (pour pouvoir regénérer) |
+| `restoreFacture(id)` | Restaurer (refusé si une autre facture existe pour ce mois) |
+
+**Pointage** (`graphql/pointage.graphql`) : seulement le type `Pointage`, sans requête ni mutation pour l'instant.
+
+## 8. Exemples
+
+Exécutés sur une base neuve (`php artisan migrate --seed`), dans GraphiQL. Réponses réelles, raccourcies.
+
+**Créer un professeur**
+
+```graphql
+mutation {
+  createProfesseur(input: { nom: "Diop", prenom: "Awa", email: "awa.diop@isi.sn", taux_horaire: 7500 }) {
+    id nom prenom taux_horaire
+  }
+}
+```
+
+```json
+{"data":{"createProfesseur":{"id":"1","nom":"Diop","prenom":"Awa","taux_horaire":7500}}}
+```
+
+**Créer une affectation, puis une affectation qui la chevauche**
+
+Après avoir créé un cours (`createCours`, id 1) et une classe (`createClasse`, id 1) :
+
+```graphql
+mutation {
+  createAffectation(input: {
+    professeur_id: 1, cours_id: 1, classe_id: 1, jour_semaine: 2,
+    heure_debut: "08:00", heure_fin: "10:00", date_debut: "2026-10-01", date_fin: "2027-06-30"
+  }) {
+    id jour_semaine heure_debut heure_fin professeur { nom } cours { code } classe { code }
+  }
+}
+```
+
+```json
+{"data":{"createAffectation":{"id":"1","jour_semaine":2,"heure_debut":"08:00:00","heure_fin":"10:00:00","professeur":{"nom":"Diop"},"cours":{"code":"ALGO1"},"classe":{"code":"M1GL"}}}}
+```
+
+Le même professeur, le même mardi, de 09:00 à 11:00 :
+
+```json
+{"errors":[{"message":"Ce professeur a déjà un cours sur ce créneau (affectation n°1).","path":["createAffectation"]}]}
+```
+
+**Supprimer, lister avec `trashed: WITH`, restaurer**
+
+Supprimer un professeur qui a une affectation active est refusé :
+
+```json
+{"errors":[{"message":"Impossible de supprimer ce professeur : il a encore des affectations actives.","path":["deleteProfesseur"]}],"data":{"deleteProfesseur":null}}
+```
+
+Une classe sans affectation (id 2, code `L3RS`) :
+
+```graphql
+mutation { deleteClasse(id: 2) { id deleted_at } }
+```
+
+```json
+{"data":{"deleteClasse":{"id":"2","deleted_at":"2026-12-14 16:50:42"}}}
+```
+
+```graphql
+{ classes(trashed: WITH) { code deleted_at } }
+```
+
+```json
+{"data":{"classes":[{"code":"M1GL","deleted_at":null},{"code":"L3RS","deleted_at":"2026-12-14 16:50:42"}]}}
+```
+
+Sans `trashed`, `{ classes { code } }` ne renvoie que `M1GL`. Puis :
+
+```graphql
+mutation { restoreClasse(id: 2) { code deleted_at } }
+```
+
+```json
+{"data":{"restoreClasse":{"code":"L3RS","deleted_at":null}}}
+```
+
+**Générer une facture**
+
+```graphql
+mutation {
+  genererFacture(professeur_id: 1, mois: "2026-12") {
+    mois total_heures taux_horaire montant lignes { date_cours montant }
+  }
+}
+```
+
+```json
+{"data":{"genererFacture":{"mois":"2026-12","total_heures":0,"taux_horaire":7500,"montant":0,"lignes":[]}}}
+```
+
+La facture est vide parce que l'API ne permet pas encore de pointer (voir [Pointage](#6-pointage)). Générer le même mois une seconde fois :
+
+```json
+{"errors":[{"message":"La facture de 2026-12 existe déjà pour ce professeur. Supprimez-la pour la régénérer.","path":["genererFacture"]}]}
+```
+
+Avec `APP_DEBUG=true` (valeur de `.env.example`), les erreurs contiennent aussi une trace technique dans `extensions` ; elle est retirée ci-dessus.
+
+## 9. Tests
+
+```bash
+php artisan test
+```
+
+Les tests utilisent la base `pointage_test` (voir `phpunit.xml`) : elle est migrée au début, puis chaque test s'exécute dans une transaction annulée à la fin (`RefreshDatabase`). 57 tests sur `main` :
+
+| Fichier | Ce qu'il couvre |
+| --- | --- |
+| `tests/Feature/ProfesseurTest.php` | Création, modification, unicité de l'email (actif / supprimé), suppression logique et restauration |
+| `tests/Feature/ParametreTest.php` | `Parametre::valeur()`, seeder relancé sans écraser une valeur modifiée, refus des valeurs non entières ou négatives |
+| `tests/Feature/CoursTest.php` | CRUD, unicité et longueur du code, suppression logique, refus de supprimer un cours affecté |
+| `tests/Feature/ClasseTest.php` | Création, suppression logique et restauration, réutilisation d'un code supprimé |
+| `tests/Feature/AffectationTest.php` | Création via GraphQL, messages d'erreur clairs, suppression / restauration, refus de supprimer un professeur ou une classe affectés |
+| `tests/Feature/ChevauchementTest.php` | Refus des créneaux qui se chevauchent (même professeur, même classe), créneaux contigus, autres jours, autres périodes, restauration en conflit |
+| `tests/Feature/FacturationTest.php` | Pointages pris en compte, taux par défaut, affectation ou professeur supprimés, mois déjà facturé, régénération, facture figée, montants en FCFA entiers |
+| `tests/Feature/ExampleTest.php`, `tests/Unit/ExampleTest.php` | Tests par défaut de Laravel |
+
+Vérifier aussi le schéma GraphQL :
+
+```bash
+php artisan lighthouse:validate-schema
+```
+
+## 10. Décisions de conception
+
+Décidées en réunion n°2 :
+
+1. Un pointage est identifié par (affectation, date du cours). Début du cours = date du cours + `heure_debut` de l'affectation.
+2. Taux horaire : `taux_horaire` du professeur (facultatif), sinon `taux_horaire_defaut` du Paramétrage.
+3. Tolérance : `tolerance_minutes = 30` dans le Paramétrage, bornes incluses.
+4. Heure de référence : l'heure du serveur, jamais envoyée par le client (fuseau prévu : `Africa/Dakar`, voir [Limites](#12-limites-connues--travail-restant)).
+5. Un seul pointage accepté par affectation et par jour ; les tentatives refusées sont enregistrées avec un motif.
+6. Suppression logique : index uniques partiels, refus de supprimer un parent qui a des enfants actifs ; la facturation compte les affectations et les professeurs supprimés depuis (un pointage supprimé, lui, est annulé).
+7. Facturation : durée = `heure_fin − heure_debut`, montant = durée × taux (en FCFA entiers, calculé sur les minutes), facture figée ; pour regénérer, supprimer puis générer.
+8. Lighthouse, un fichier `.graphql` par module importé depuis `schema.graphql`.
+
+Les conventions de code détaillées sont dans [CONVENTIONS.md](CONVENTIONS.md).
+
+## 11. Équipe
+
+| Rôle | Contribution |
+| --- | --- |
+| Développeur A (gat0sy) | Coordination, migrations et conventions, modules Professeurs, Paramétrage et Facturation, compléments du module Cours |
+| Développeur B (amedsow) | Modules Cours et Affectations (fusionné) |
+| Développeur C (Youngshiesty) | Module Classes, modèle Pointage |
+
+## 12. Limites connues / travail restant
+
+**Pas encore sur `main`**
+- Mutation `pointer` et ses tests : l'API ne permet pas encore de pointer, donc les factures générées sont vides.
+- Seeders de démonstration.
+- Document d'exemples GraphQL.
+
+**Imperfections connues**
+- Messages de validation de Laravel en anglais (`APP_LOCALE=en`, pas de traductions françaises) ; les messages métier sont en français.
+- Fuseau horaire : `config/app.php` fixe `UTC` et ne lit pas `APP_TIMEZONE`. Dakar est en UTC+0 sans heure d'été, donc l'heure est la même, mais le fuseau prévu (`Africa/Dakar`) n'est pas configuré.
+- Les heures des affectations sont renvoyées au format `08:00:00` alors que le client les envoie au format `08:00`.
+- `updateProfesseur` avec un email déjà utilisé par un autre professeur renvoie `Internal server error` au lieu d'un message clair (l'index unique bloque bien la modification).
+- Le refus des chevauchements est vérifié par l'application seulement : deux créations simultanées du même créneau pourraient passer toutes les deux (pas de contrainte d'exclusion en base).
+- Les durées des lignes de facture sont arrondies au centième (1 h 20 = 1,33 h) alors que les montants sont calculés sur les minutes exactes : la somme des durées affichées peut différer du total d'heures de quelques centièmes.
+- `php artisan db:seed` échoue s'il est relancé : le seeder par défaut de Laravel recrée l'utilisateur `test@example.com`, dont l'email est unique.
+- `LigneFacture` expose `pointage_id` mais pas encore la relation vers le pointage.
