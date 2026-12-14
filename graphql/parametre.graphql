@@ -1,4 +1,18 @@
 # graphql/parametre.graphql — responsable : A
+# Pas de mutation de suppression : un paramètre se modifie, il ne se supprime pas.
 type Parametre {
   id: ID!
+  cle: String!
+  valeur: String!
+  description: String
+  updated_at: DateTime!
+}
+
+extend type Query {
+  parametres: [Parametre!]! @all
+  parametre(cle: String! @eq): Parametre @find
+}
+
+extend type Mutation {
+  updateParametre(id: ID!, valeur: String! @rules(apply: ["required"])): Parametre @update
 }

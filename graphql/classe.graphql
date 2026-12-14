@@ -1,4 +1,33 @@
-# graphql/classe.graphql — responsable : C
 type Classe {
   id: ID!
+  code: String!
+  libelle: String!
+  niveau: String
+  created_at: DateTime!
+  updated_at: DateTime!
+  deleted_at: DateTime
+}
+
+input CreateClasseInput {
+  code: String! @rules(apply: ["required", "max:20", "unique:classes,code,NULL,id,deleted_at,NULL"])
+  libelle: String! @rules(apply: ["required", "max:150"])
+  niveau: String @rules(apply: ["nullable", "max:20"])
+}
+
+input UpdateClasseInput {
+  code: String @rules(apply: ["max:20"])
+  libelle: String @rules(apply: ["max:150"])
+  niveau: String @rules(apply: ["nullable", "max:20"])
+}
+
+extend type Query {
+  classes: [Classe!]! @all @softDeletes
+  classe(id: ID! @eq): Classe @find @softDeletes
+}
+
+extend type Mutation {
+  createClasse(input: CreateClasseInput! @spread): Classe! @create
+  updateClasse(id: ID!, input: UpdateClasseInput! @spread): Classe @update
+  deleteClasse(id: ID! @whereKey): Classe @delete
+  restoreClasse(id: ID! @whereKey): Classe @restore
 }
