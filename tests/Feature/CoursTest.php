@@ -30,6 +30,20 @@ class CoursTest extends TestCase
             ->assertGraphQLValidationKeys(['input.code']);
     }
 
+    public function test_longueurs_alignees_sur_les_classes(): void
+    {
+        $code21 = str_repeat('A', 21);
+        $intitule151 = str_repeat('a', 151);
+
+        $this->graphQL("mutation { createCours(input: { code: \"{$code21}\", intitule: \"Algorithmique\" }) { id } }")
+            ->assertGraphQLValidationKeys(['input.code']);
+        $this->graphQL("mutation { createCours(input: { code: \"ALGO1\", intitule: \"{$intitule151}\" }) { id } }")
+            ->assertGraphQLValidationKeys(['input.intitule']);
+
+        $this->graphQL('mutation { createCours(input: { code: "' . str_repeat('A', 20) . '", intitule: "' . str_repeat('a', 150) . '" }) { id } }')
+            ->assertGraphQLErrorFree();
+    }
+
     public function test_code_d_un_cours_supprime_est_reutilisable(): void
     {
         Cours::factory()->create(['code' => 'ALGO1'])->delete();

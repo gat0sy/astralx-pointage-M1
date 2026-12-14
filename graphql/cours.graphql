@@ -11,13 +11,13 @@ type Cours {
 }
 
 input CreateCoursInput {
-  code: String! @rules(apply: ["required", "max:255", "unique:cours,code,NULL,id,deleted_at,NULL"])
-  intitule: String! @rules(apply: ["required", "max:255"])
+  code: String! @rules(apply: ["required", "max:20", "unique:cours,code,NULL,id,deleted_at,NULL"])
+  intitule: String! @rules(apply: ["required", "max:150"])
 }
 
 input UpdateCoursInput {
-  code: String @rules(apply: ["max:255"])
-  intitule: String @rules(apply: ["max:255"])
+  code: String @rules(apply: ["max:20"])
+  intitule: String @rules(apply: ["max:150"])
 }
 
 extend type Query {
