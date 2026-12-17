@@ -150,13 +150,17 @@ Aucune clé étrangère n'est en suppression en cascade.
 
 ## 6. Pointage
 
-Le modèle `Pointage` et la table `pointages` existent, mais la mutation `pointer` n'est pas encore sur `main` : l'API ne permet pas encore de pointer. Voir [Limites connues](#12-limites-connues--travail-restant).
+Le professeur envoie seulement l'identifiant de son affectation (`pointer(affectation_id)`). Le serveur prend l'heure lui-même, vérifie les règles dans cet ordre, et enregistre toujours le pointage : `ACCEPTE`, ou `REFUSE` avec un motif.
 
-La règle que le module implémentera :
-- Fenêtre de pointage : de « début du cours − tolérance » à « début du cours + tolérance », bornes incluses (−30 et +30 minutes acceptés, −31 et +31 refusés).
-- Heure de référence : l'heure du serveur, jamais envoyée par le client.
-- Un seul pointage accepté par affectation et par jour.
-- Les tentatives refusées sont enregistrées avec `statut = REFUSE` et un motif.
+1. L'affectation existe et n'est pas supprimée (sinon erreur, rien n'est enregistré).
+2. Aujourd'hui est le bon jour de la semaine (`jour_semaine`, 1 = lundi … 7 = dimanche).
+3. Aujourd'hui est entre `date_debut` et `date_fin` de l'affectation.
+4. L'heure actuelle est entre « début du cours − tolérance » et « début du cours + tolérance », bornes incluses : −30 et +30 minutes acceptés, −31 et +31 refusés. La tolérance vient du Paramétrage (`tolerance_minutes`).
+5. Il n'y a pas déjà un pointage accepté pour cette affectation aujourd'hui.
+
+- Heure de référence : l'heure du serveur (fuseau `Africa/Dakar`), jamais envoyée par le client.
+- Pour un pointage accepté, `motif_refus` vaut `null` : il n'y a pas de motif.
+- Deux pointages envoyés au même instant ne peuvent pas être acceptés tous les deux : l'index unique partiel de la base bloque le second, qui est enregistré comme refusé.
 
 ## 7. API par module
 
@@ -230,7 +234,14 @@ Tous les champs suivent les noms des colonnes. Les requêtes marquées `trashed`
 | `deleteFacture(id)` | Supprimer (pour pouvoir regénérer) |
 | `restoreFacture(id)` | Restaurer (refusé si une autre facture existe pour ce mois) |
 
-**Pointage** (`graphql/pointage.graphql`) : seulement le type `Pointage`, sans requête ni mutation pour l'instant.
+**Pointage** (`graphql/pointage.graphql`)
+
+| Opération | Rôle |
+| --- | --- |
+| `pointages(affectation_id, statut, date_cours)` (trashed) | Liste, filtres facultatifs |
+| `pointer(affectation_id)` | Pointer maintenant (heure du serveur) : renvoie le pointage, `ACCEPTE` ou `REFUSE` avec son motif |
+| `deletePointage(id)` | Supprimer (un pointage supprimé est annulé : il n'est plus facturé) |
+| `restorePointage(id)` | Restaurer |
 
 ## 8. Exemples
 
@@ -311,21 +322,39 @@ mutation { restoreClasse(id: 2) { code deleted_at } }
 {"data":{"restoreClasse":{"code":"L3RS","deleted_at":null}}}
 ```
 
+**Pointer**
+
+Le pointage dépend de l'heure réelle : pour essayer, créez d'abord une affectation sur le jour de la semaine actuel, qui commence dans quelques minutes (ici un mardi de 15:45 à 17:45, pointé vers 15:35).
+
+```graphql
+mutation { pointer(affectation_id: 1) { statut motif_refus } }
+```
+
+```json
+{"data":{"pointer":{"statut":"ACCEPTE","motif_refus":null}}}
+```
+
+Le même pointage une seconde fois :
+
+```json
+{"data":{"pointer":{"statut":"REFUSE","motif_refus":"Déjà pointé pour cette séance."}}}
+```
+
 **Générer une facture**
 
 ```graphql
 mutation {
   genererFacture(professeur_id: 1, mois: "2026-12") {
-    mois total_heures taux_horaire montant lignes { date_cours montant }
+    mois total_heures taux_horaire montant lignes { date_cours duree_heures montant }
   }
 }
 ```
 
 ```json
-{"data":{"genererFacture":{"mois":"2026-12","total_heures":0,"taux_horaire":7500,"montant":0,"lignes":[]}}}
+{"data":{"genererFacture":{"mois":"2026-12","total_heures":2,"taux_horaire":7500,"montant":15000,"lignes":[{"date_cours":"2026-12-15","duree_heures":2,"montant":15000}]}}}
 ```
 
-La facture est vide parce que l'API ne permet pas encore de pointer (voir [Pointage](#6-pointage)). Générer le même mois une seconde fois :
+Une séance de 2 h acceptée, au taux du professeur (7500 FCFA/h) : 15000 FCFA. Le pointage refusé ne compte pas. Générer le même mois une seconde fois :
 
 ```json
 {"errors":[{"message":"La facture de 2026-12 existe déjà pour ce professeur. Supprimez-la pour la régénérer.","path":["genererFacture"]}]}
@@ -339,7 +368,7 @@ Avec `APP_DEBUG=true` (valeur de `.env.example`), les erreurs contiennent aussi 
 php artisan test
 ```
 
-Les tests utilisent la base `pointage_test` (voir `phpunit.xml`) : elle est migrée au début, puis chaque test s'exécute dans une transaction annulée à la fin (`RefreshDatabase`). 57 tests sur `main` :
+Les tests utilisent la base `pointage_test` (voir `phpunit.xml`) : elle est migrée au début, puis chaque test s'exécute dans une transaction annulée à la fin (`RefreshDatabase`). 67 tests sur `main` :
 
 | Fichier | Ce qu'il couvre |
 | --- | --- |
@@ -349,7 +378,7 @@ Les tests utilisent la base `pointage_test` (voir `phpunit.xml`) : elle est migr
 | `tests/Feature/ClasseTest.php` | Création, suppression logique et restauration, réutilisation d'un code supprimé |
 | `tests/Feature/AffectationTest.php` | Création via GraphQL, messages d'erreur clairs, suppression / restauration, refus de supprimer un professeur ou une classe affectés |
 | `tests/Feature/ChevauchementTest.php` | Refus des créneaux qui se chevauchent (même professeur, même classe), créneaux contigus, autres jours, autres périodes, restauration en conflit |
-| `tests/Feature/FacturationTest.php` | Pointages pris en compte, taux par défaut, affectation ou professeur supprimés, mois déjà facturé, régénération, facture figée, montants en FCFA entiers |
+| `tests/Feature/PointageTest.php` | La fenêtre de pointage minute par minute (−31, −30, à l'heure, +30, +31), mauvais jour, hors période, un seul pointage accepté par séance, tolérance lue dans le Paramétrage, refus enregistrés | Pointages pris en compte, taux par défaut, affectation ou professeur supprimés, mois déjà facturé, régénération, facture figée, montants en FCFA entiers |
 | `tests/Feature/ExampleTest.php`, `tests/Unit/ExampleTest.php` | Tests par défaut de Laravel |
 
 Vérifier aussi le schéma GraphQL :
@@ -365,7 +394,7 @@ Décidées en réunion n°2 :
 1. Un pointage est identifié par (affectation, date du cours). Début du cours = date du cours + `heure_debut` de l'affectation.
 2. Taux horaire : `taux_horaire` du professeur (facultatif), sinon `taux_horaire_defaut` du Paramétrage.
 3. Tolérance : `tolerance_minutes = 30` dans le Paramétrage, bornes incluses.
-4. Heure de référence : l'heure du serveur, jamais envoyée par le client (fuseau prévu : `Africa/Dakar`, voir [Limites](#12-limites-connues--travail-restant)).
+4. Heure de référence : l'heure du serveur, jamais envoyée par le client (fuseau `Africa/Dakar`, réglé par `APP_TIMEZONE`).
 5. Un seul pointage accepté par affectation et par jour ; les tentatives refusées sont enregistrées avec un motif.
 6. Suppression logique : index uniques partiels, refus de supprimer un parent qui a des enfants actifs ; la facturation compte les affectations et les professeurs supprimés depuis (un pointage supprimé, lui, est annulé).
 7. Facturation : durée = `heure_fin − heure_debut`, montant = durée × taux (en FCFA entiers, calculé sur les minutes), facture figée ; pour regénérer, supprimer puis générer.
@@ -384,13 +413,11 @@ Les conventions de code détaillées sont dans [CONVENTIONS.md](CONVENTIONS.md).
 ## 12. Limites connues / travail restant
 
 **Pas encore sur `main`**
-- Mutation `pointer` et ses tests : l'API ne permet pas encore de pointer, donc les factures générées sont vides.
 - Seeders de démonstration.
 - Document d'exemples GraphQL.
 
 **Imperfections connues**
 - Messages de validation de Laravel en anglais (`APP_LOCALE=en`, pas de traductions françaises) ; les messages métier sont en français.
-- Fuseau horaire : `config/app.php` fixe `UTC` et ne lit pas `APP_TIMEZONE`. Dakar est en UTC+0 sans heure d'été, donc l'heure est la même, mais le fuseau prévu (`Africa/Dakar`) n'est pas configuré.
 - Les heures des affectations sont renvoyées au format `08:00:00` alors que le client les envoie au format `08:00`.
 - `updateProfesseur` avec un email déjà utilisé par un autre professeur renvoie `Internal server error` au lieu d'un message clair (l'index unique bloque bien la modification).
 - Le refus des chevauchements est vérifié par l'application seulement : deux créations simultanées du même créneau pourraient passer toutes les deux (pas de contrainte d'exclusion en base).
