@@ -404,11 +404,11 @@ Les conventions de code détaillées sont dans [CONVENTIONS.md](CONVENTIONS.md).
 
 ## 11. Équipe
 
-| Rôle | Contribution |
+| Rôle | Travail fusionné sur `main` |
 | --- | --- |
-| Développeur A (gat0sy) | Coordination, migrations et conventions, modules Professeurs, Paramétrage et Facturation, compléments du module Cours |
-| Développeur B (amedsow) | Modules Cours et Affectations (fusionné) |
-| Développeur C (Youngshiesty) | Module Classes, modèle Pointage |
+| Développeur A — gat0sy | Coordination et intégration des PR, modules Professeurs, Paramétrage, Affectations, Facturation,compléments du module Cours ( refus de suppression, tests) |
+| Développeur B — amedsow | Module Cours : modèle et API GraphQL ( fusionné )  |
+| Développeur C — Youngshiesty | Module Classes, modèle Pointage, service et mutation `pointer` avec ses tests |
 
 ## 12. Limites connues / travail restant
 
