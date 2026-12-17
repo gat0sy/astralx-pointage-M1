@@ -2,7 +2,9 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
+use App\Models\Classe;
+use App\Models\Cours;
+use App\Models\Professeur;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
@@ -17,11 +19,10 @@ class DatabaseSeeder extends Seeder
     {
         $this->call(ParametreSeeder::class);
 
-        // User::factory(10)->create();
+        Professeur::factory(5)->create();
+        Cours::factory(6)->create();
+        Classe::factory(3)->create();
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        // Developpeur C : Tu peux ajouter ici AffectationSeeder et PointageSeeder stp
     }
 }
