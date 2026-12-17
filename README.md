@@ -414,7 +414,7 @@ Les conventions de code détaillées sont dans [CONVENTIONS.md](CONVENTIONS.md).
 ## 12. Limites connues / travail restant
 
 **Pas encore sur `main`**
-- Seeders des pointage et des afféctations(les données de bases sont en place).
+- Seeders des affectations et des pointages(les données de bases sont en place).
 - Document d'exemples GraphQL.
 
 **Imperfections connues**
