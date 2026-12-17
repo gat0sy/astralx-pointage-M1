@@ -18,7 +18,14 @@ export async function gql(query, variables = {}) {
     // Proxy error page (502/504) or non-JSON answer: Laravel is not running.
     throw new Error(API_INJOIGNABLE)
   }
-  if (json.errors) throw new Error(json.errors[0].message)
+  if (json.errors) {
+    const err = json.errors[0]
+    // Lighthouse validation errors carry a generic message ("Validation failed for the
+    // field [...]"); the useful one is the first rule message in extensions.validation.
+    const rules = err.extensions?.validation
+    const first = rules && Object.values(rules)[0]
+    throw new Error(first?.[0] ?? err.message)
+  }
   return json.data
 }
 
