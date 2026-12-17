@@ -378,7 +378,8 @@ Les tests utilisent la base `pointage_test` (voir `phpunit.xml`) : elle est migr
 | `tests/Feature/ClasseTest.php` | Création, suppression logique et restauration, réutilisation d'un code supprimé |
 | `tests/Feature/AffectationTest.php` | Création via GraphQL, messages d'erreur clairs, suppression / restauration, refus de supprimer un professeur ou une classe affectés |
 | `tests/Feature/ChevauchementTest.php` | Refus des créneaux qui se chevauchent (même professeur, même classe), créneaux contigus, autres jours, autres périodes, restauration en conflit |
-| `tests/Feature/PointageTest.php` | La fenêtre de pointage minute par minute (−31, −30, à l'heure, +30, +31), mauvais jour, hors période, un seul pointage accepté par séance, tolérance lue dans le Paramétrage, refus enregistrés | Pointages pris en compte, taux par défaut, affectation ou professeur supprimés, mois déjà facturé, régénération, facture figée, montants en FCFA entiers |
+| `tests/Feature/PointageTest.php` | La fenêtre de pointage minute par minute (−31, −30, à l'heure, +30, +31), mauvais jour, hors période, un seul pointage accepté par séance, tolérance lue dans le Paramétrage, refus enregistrés |
+| `tests/Feature/FacturationTest.php` | Pointages pris en compte, taux par défaut, affectation ou professeur supprimés, mois déjà facturé, régénération, facture figée, montants en FCFA entiers |
 | `tests/Feature/ExampleTest.php`, `tests/Unit/ExampleTest.php` | Tests par défaut de Laravel |
 
 Vérifier aussi le schéma GraphQL :
@@ -406,14 +407,14 @@ Les conventions de code détaillées sont dans [CONVENTIONS.md](CONVENTIONS.md).
 
 | Rôle | Travail fusionné sur `main` |
 | --- | --- |
-| Développeur A — gat0sy | Coordination et intégration des PR, modules Professeurs, Paramétrage, Affectations, Facturation,compléments du module Cours ( refus de suppression, tests) |
-| Développeur B — amedsow | Module Cours : modèle et API GraphQL ( fusionné )  |
+| Développeur A — gat0sy | Coordination et intégration des PR, modules Professeurs, Paramétrage, Affectations, Facturation, compléments du module Cours (refus de suppression, tests) |
+| Développeur B — amedsow | Module Cours : modèle et API GraphQL (fusionné sur main)  |
 | Développeur C — Youngshiesty | Module Classes, modèle Pointage, service et mutation `pointer` avec ses tests |
 
 ## 12. Limites connues / travail restant
 
 **Pas encore sur `main`**
-- Seeders de démonstration.
+- Seeders des pointage et des afféctations(les données de bases sont en place).
 - Document d'exemples GraphQL.
 
 **Imperfections connues**
@@ -422,5 +423,4 @@ Les conventions de code détaillées sont dans [CONVENTIONS.md](CONVENTIONS.md).
 - `updateProfesseur` avec un email déjà utilisé par un autre professeur renvoie `Internal server error` au lieu d'un message clair (l'index unique bloque bien la modification).
 - Le refus des chevauchements est vérifié par l'application seulement : deux créations simultanées du même créneau pourraient passer toutes les deux (pas de contrainte d'exclusion en base).
 - Les durées des lignes de facture sont arrondies au centième (1 h 20 = 1,33 h) alors que les montants sont calculés sur les minutes exactes : la somme des durées affichées peut différer du total d'heures de quelques centièmes.
-- `php artisan db:seed` échoue s'il est relancé : le seeder par défaut de Laravel recrée l'utilisateur `test@example.com`, dont l'email est unique.
 - `LigneFacture` expose `pointage_id` mais pas encore la relation vers le pointage.
