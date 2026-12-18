@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { ClockIcon, GridIcon, PersonIcon, ReceiptIcon } from '../components/Icons.jsx'
+import { useTolerance } from '../useTolerance.js'
 
 const MODULES = [
   {
@@ -33,13 +34,14 @@ const CONTRIBUTORS = [
 ]
 
 export default function Accueil() {
+  const tolerance = useTolerance()
   return (
     <main className="page page-home">
       <section className="intro">
         <span className="intro-tag">Devoir de groupe · M1 ISI</span>
         <h1>Système de gestion des pointages</h1>
         <p className="intro-text">
-          Les professeurs pointent au début de chaque cours, de 30 minutes avant à 30 minutes après
+          Les professeurs pointent au début de chaque cours, de {tolerance} avant à {tolerance} après
           l'heure prévue. L'heure retenue est celle du serveur. À la fin du mois, l'application
           calcule la facture de chaque professeur à partir de ses pointages acceptés.
         </p>

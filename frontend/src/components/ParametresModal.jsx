@@ -14,13 +14,20 @@ export default function ParametresModal({ onClose }) {
   const [saving, setSaving] = useState(false)
 
   useEffect(() => {
+    let ignore = false
     gql('{ parametres { id cle valeur } }')
       .then((data) => {
+        if (ignore) return
         const byKey = Object.fromEntries(data.parametres.map((p) => [p.cle, p]))
         setParams(byKey)
         setValues(Object.fromEntries(KEYS.map((k) => [k, byKey[k]?.valeur ?? ''])))
       })
-      .catch((e) => setError(e.message))
+      .catch((e) => {
+        if (!ignore) setError(e.message)
+      })
+    return () => {
+      ignore = true
+    }
   }, [])
 
   const save = async () => {

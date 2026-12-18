@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { gql } from '../api.js'
 import { JOURS, aujourdhui, jourIso, nomComplet } from '../format.js'
+import { useTolerance } from '../useTolerance.js'
 import ActionsPill from '../components/ActionsPill.jsx'
 import AffectationModal from '../components/AffectationModal.jsx'
 import Alert from '../components/Alert.jsx'
@@ -47,6 +48,7 @@ function pointageDuJour(pointages, affectationId) {
 
 export default function Affectations() {
   const jour = aujourdhui()
+  const tolerance = useTolerance()
   const [reload, setReload] = useState(0)
   // Result of the last list request; `key` says which request it answers.
   const [result, setResult] = useState({ key: null, data: VIDE })
@@ -232,7 +234,9 @@ export default function Affectations() {
     <main className="page">
       <div>
         <h1 className="page-title">Affectations</h1>
-        <p className="page-subtitle">Pointez de 30 minutes avant à 30 minutes après le début de votre cours.</p>
+        <p className="page-subtitle">
+          Pointez de {tolerance} avant à {tolerance} après le début de votre cours.
+        </p>
       </div>
 
       <div className="toolbar">
