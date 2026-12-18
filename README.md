@@ -249,6 +249,7 @@ Tous les champs suivent les noms des colonnes. Les requêtes marquées `trashed`
 ## 8. Exemples
 
 Exécutés sur une base neuve (`php artisan migrate --seed`), dans GraphiQL. Réponses réelles, raccourcies.
+Ces exemples supposent une base vide : `--seed` crée maintenant des données de démonstration, donc les identifiants (`id`) seront différents.
 
 **Créer un professeur**
 
