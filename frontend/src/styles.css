@@ -589,8 +589,6 @@ textarea {
   width: 56px;
   height: 56px;
   border-radius: var(--r-card);
-  background: var(--primary-tint);
-  color: var(--primary-dark);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -600,7 +598,7 @@ textarea {
   font-size: 20px;
   font-weight: 500;
 }
-.empty p {
+.empty p:not(.note) {
   margin: 0;
   max-width: 440px;
   font-size: 15px;
@@ -810,4 +808,135 @@ textarea {
   font-size: 14px;
   font-weight: 400;
   color: var(--text-2);
+}
+
+/* ---------- Facturation ---------- */
+.invoice-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 16px;
+  padding: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-card);
+}
+.invoice-form .f,
+.invoice-form .btn {
+  height: 48px;
+  font-size: 15px;
+}
+.field-prof {
+  flex: 2 1 260px;
+}
+.field-mois {
+  flex: 1 1 180px;
+}
+.dashed-card {
+  background: var(--surface);
+  border: 1px dashed #c9d0da;
+  border-radius: var(--r-card);
+}
+.dashed-card .empty {
+  padding: 56px 24px;
+}
+.invoice {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.invoice-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.invoice-head h2 {
+  margin: 0 0 4px;
+  font-size: 20px;
+  font-weight: 500;
+}
+.invoice-head p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-2);
+}
+.invoice-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.chip-frozen {
+  background: var(--primary-tint);
+  color: var(--primary-dark);
+}
+.btn-danger {
+  padding: 0 16px;
+  gap: 6px;
+  border: 1px solid #f0b8b3;
+  background: var(--surface);
+  color: var(--danger);
+}
+.btn-danger:hover:not(:disabled) {
+  background: var(--danger-bg);
+}
+.figures {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+@media (max-width: 760px) {
+  .figures {
+    grid-template-columns: 1fr;
+  }
+}
+.figure {
+  padding: 16px 18px;
+  border: 1px solid var(--border-chip);
+  border-radius: var(--r-input);
+}
+.figure-label {
+  font-size: 13px;
+  color: var(--text-2);
+}
+.figure-value {
+  margin-top: 6px;
+  font-size: 26px;
+  font-weight: 500;
+}
+.figure-value span {
+  font-size: 15px;
+  color: var(--text-2);
+}
+.figure-due {
+  background: var(--due-bg);
+  border-color: var(--due-border);
+}
+.figure-due .figure-label,
+.figure-due .figure-value span {
+  color: var(--due-text);
+  font-weight: 500;
+}
+.figure-due .figure-value {
+  color: var(--due-text);
+  font-weight: 700;
+}
+.invoice-lines {
+  border: 1px solid var(--border);
+  border-radius: var(--r-input);
+  overflow-x: auto;
+}
+.t-facture {
+  min-width: 420px;
+}
+.t tfoot tr {
+  background: var(--tfoot-bg);
+}
+.t tfoot tr > * {
+  border-bottom: 0;
+  font-weight: 500;
+}
+.t tfoot .total {
+  font-weight: 700;
 }
