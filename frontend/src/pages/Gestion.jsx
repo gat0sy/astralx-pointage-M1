@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { gql } from '../api.js'
+import { nombre } from '../format.js'
 import ActionsPill from '../components/ActionsPill.jsx'
 import Alert from '../components/Alert.jsx'
 import EmptyState from '../components/EmptyState.jsx'
@@ -16,8 +17,6 @@ import {
   SlidersIcon,
   TrashIcon,
 } from '../components/Icons.jsx'
-
-const fcfa = (n) => Math.round(n).toLocaleString('fr-FR')
 
 // Optional text → null when blank; number → null when blank (taux_horaire: default rate).
 const text = (v) => (v.trim() === '' ? null : v.trim())
@@ -51,7 +50,7 @@ const ENTITIES = {
         title: 'Taux (FCFA/h)',
         width: '12%',
         num: true,
-        cell: (r) => (r.taux_horaire == null ? <span className="muted">Par défaut</span> : fcfa(r.taux_horaire)),
+        cell: (r) => (r.taux_horaire == null ? <span className="muted">Par défaut</span> : nombre(r.taux_horaire)),
       },
     ],
     // `row` groups fields side by side; `parse` turns the input string into the API value.

@@ -153,3 +153,11 @@ export function CloseIcon(props) {
     </Svg>
   )
 }
+
+export function CheckIcon(props) {
+  return (
+    <Svg size={14} strokeWidth="2.5" {...props}>
+      <path d="M5 12l5 5 9-10" />
+    </Svg>
+  )
+}

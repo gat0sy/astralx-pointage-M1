@@ -4,7 +4,7 @@ import { CloseIcon } from './Icons.jsx'
 // Backdrop + popup rendered as a <form role="dialog">.
 // Closes on Escape and on the ✕ button (not on backdrop click, to avoid losing a form).
 // Focus moves to the first field when it opens and back to the opener when it closes.
-export default function Modal({ title, icon, onClose, onSubmit, actions, children }) {
+export default function Modal({ title, icon, wide, onClose, onSubmit, actions, children }) {
   const titleId = useId()
   const ref = useRef(null)
   const onCloseRef = useRef(onClose)
@@ -41,7 +41,7 @@ export default function Modal({ title, icon, onClose, onSubmit, actions, childre
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="dialog"
+        className={wide ? 'dialog dialog-wide' : 'dialog'}
         tabIndex={-1}
         onSubmit={submit}
       >
