@@ -32,6 +32,13 @@ class Professeur extends Model
             }
         });
 
+        // Même contrôle à la restauration : l'email a pu être repris depuis la suppression.
+        static::restoring(function (Professeur $professeur) {
+            if (static::where('email', $professeur->email)->exists()) {
+                throw new Error('Impossible de restaurer ce professeur : son email est déjà utilisé par un autre professeur.');
+            }
+        });
+
         // Refus de supprimer un professeur qui a encore des affectations actives
         // (affectations() ignore les affectations supprimées).
         static::deleting(function (Professeur $professeur) {

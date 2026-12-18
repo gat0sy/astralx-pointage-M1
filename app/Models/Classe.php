@@ -17,6 +17,15 @@ class Classe extends Model
 
     protected static function booted(): void
     {
+        // Message clair à la modification, au lieu de l'erreur de l'index unique partiel.
+        // (À la création, la règle unique de CreateClasseInput s'en charge.)
+        static::updating(function (Classe $classe) {
+            if ($classe->isDirty('code')
+                && static::where('code', $classe->code)->whereKeyNot($classe->getKey())->exists()) {
+                throw new Error('Ce code est déjà utilisé par une autre classe.');
+            }
+        });
+
         // Refus de supprimer une classe qui a encore des affectations actives
         // (affectations() ignore les affectations supprimées).
         static::deleting(function (Classe $classe) {

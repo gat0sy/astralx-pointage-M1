@@ -78,4 +78,21 @@ class ProfesseurTest extends TestCase
         $this->graphQL('mutation ($id: ID!) { restoreProfesseur(id: $id) { id } }', ['id' => $prof->id]);
         $this->assertNotSoftDeleted($prof);
     }
+
+    public function test_restauration_refusee_si_l_email_a_ete_repris(): void
+    {
+        $ancien = Professeur::factory()->create(['email' => 'awa.diop@isi.sn']);
+        $ancien->delete();
+        $nouveau = Professeur::factory()->create(['email' => 'awa.diop@isi.sn']);
+
+        $restaurer = fn () => $this->graphQL('mutation ($id: ID!) { restoreProfesseur(id: $id) { id } }', ['id' => $ancien->id]);
+
+        $restaurer()->assertGraphQLErrorMessage('Impossible de restaurer ce professeur : son email est déjà utilisé par un autre professeur.');
+        $this->assertSoftDeleted($ancien);
+
+        // Une fois l'email libéré, la restauration passe.
+        $nouveau->delete();
+        $restaurer()->assertGraphQLErrorFree();
+        $this->assertNotSoftDeleted($ancien);
+    }
 }
