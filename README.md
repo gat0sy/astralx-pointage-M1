@@ -409,7 +409,7 @@ Les messages d'erreur de l'API (chevauchement, pointage refusé, facture existan
 php artisan test
 ```
 
-Les tests utilisent la base `pointage_test` (voir `phpunit.xml`) : elle est migrée au début, puis chaque test s'exécute dans une transaction annulée à la fin (`RefreshDatabase`). 67 tests sur `main` :
+Les tests utilisent la base `pointage_test` (voir `phpunit.xml`) : elle est migrée au début, puis chaque test s'exécute dans une transaction annulée à la fin (`RefreshDatabase`). 71 tests sur `main` :
 
 | Fichier | Ce qu'il couvre |
 | --- | --- |
@@ -460,7 +460,6 @@ Les conventions de code détaillées sont dans [CONVENTIONS.md](CONVENTIONS.md).
 **Imperfections connues**
 - Messages de validation de Laravel en anglais (`APP_LOCALE=en`, pas de traductions françaises) ; les messages métier sont en français.
 - Les heures des affectations sont renvoyées au format `08:00:00` alors que le client les envoie au format `08:00`.
-- `updateProfesseur` avec un email déjà utilisé par un autre professeur renvoie `Internal server error` au lieu d'un message clair (l'index unique bloque bien la modification).
 - Le refus des chevauchements est vérifié par l'application seulement : deux créations simultanées du même créneau pourraient passer toutes les deux (pas de contrainte d'exclusion en base).
 - Les durées des lignes de facture sont arrondies au centième (1 h 20 = 1,33 h) alors que les montants sont calculés sur les minutes exactes : la somme des durées affichées peut différer du total d'heures de quelques centièmes.
 - `LigneFacture` expose `pointage_id` mais pas encore la relation vers le pointage : l'écran Facturation n'affiche donc pas le cours ni la classe de chaque ligne.
