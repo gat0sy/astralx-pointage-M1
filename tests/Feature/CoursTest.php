@@ -90,4 +90,23 @@ class CoursTest extends TestCase
             ->assertJsonPath('data.affectation.cours.id', (string) $affectation->cours_id)
             ->assertJsonPath('data.affectation.cours.code', $affectation->cours->code);
     }
+
+    public function test_modification_avec_le_code_d_un_autre_cours_actif_est_refusee(): void
+    {
+        Cours::factory()->create(['code' => 'ALGO1']);
+        Cours::factory()->create(['code' => 'ANCIEN'])->delete();
+        $cours = Cours::factory()->create(['code' => 'BD1']);
+
+        $modifier = fn (string $code) => $this->graphQL('mutation ($id: ID!, $code: String!) {
+            updateCours(id: $id, input: { code: $code }) { code }
+        }', ['id' => $cours->id, 'code' => $code]);
+
+        $modifier('ALGO1')->assertGraphQLErrorMessage('Ce code est déjà utilisé par un autre cours.');
+        $this->assertSame('BD1', $cours->fresh()->code);
+
+        // Son propre code, ou celui d'un cours supprimé, restent acceptés.
+        $modifier('BD1')->assertGraphQLErrorFree();
+        $modifier('ANCIEN')->assertGraphQLErrorFree();
+        $this->assertSame('ANCIEN', $cours->fresh()->code);
+    }
 }

@@ -24,6 +24,15 @@ class Cours extends Model
 
     protected static function booted(): void
     {
+        // Message clair à la modification, au lieu de l'erreur de l'index unique partiel.
+        // (À la création, la règle unique de CreateCoursInput s'en charge.)
+        static::updating(function (Cours $cours) {
+            if ($cours->isDirty('code')
+                && static::where('code', $cours->code)->whereKeyNot($cours->getKey())->exists()) {
+                throw new Error('Ce code est déjà utilisé par un autre cours.');
+            }
+        });
+
         // Refus de supprimer un cours qui a encore des affectations actives
         // (affectations() ignore les affectations supprimées).
         static::deleting(function (Cours $cours) {

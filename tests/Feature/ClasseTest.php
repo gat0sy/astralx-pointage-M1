@@ -36,4 +36,23 @@ class ClasseTest extends TestCase
         $this->graphQL('mutation { createClasse(input: { code: "L3GL", libelle: "Licence 3 GL" }) { id } }')
             ->assertJsonPath('data.createClasse.id', fn ($id) => $id !== null);
     }
+
+    public function test_modification_avec_le_code_d_une_autre_classe_active_est_refusee(): void
+    {
+        Classe::factory()->create(['code' => 'L3GL']);
+        Classe::factory()->create(['code' => 'ANCIEN'])->delete();
+        $classe = Classe::factory()->create(['code' => 'M1GL']);
+
+        $modifier = fn (string $code) => $this->graphQL('mutation ($id: ID!, $code: String!) {
+            updateClasse(id: $id, input: { code: $code }) { code }
+        }', ['id' => $classe->id, 'code' => $code]);
+
+        $modifier('L3GL')->assertGraphQLErrorMessage('Ce code est déjà utilisé par une autre classe.');
+        $this->assertSame('M1GL', $classe->fresh()->code);
+
+        // Son propre code, ou celui d'une classe supprimée, restent acceptés.
+        $modifier('M1GL')->assertGraphQLErrorFree();
+        $modifier('ANCIEN')->assertGraphQLErrorFree();
+        $this->assertSame('ANCIEN', $classe->fresh()->code);
+    }
 }

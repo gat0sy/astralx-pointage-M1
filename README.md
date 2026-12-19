@@ -1,6 +1,6 @@
 # Système de gestion des pointages
 
-API GraphQL qui gère les professeurs, les cours, les classes, les affectations (emploi du temps), les pointages des professeurs et la facturation mensuelle.
+API GraphQL et interface React qui gèrent les professeurs, les cours, les classes, les affectations (emploi du temps), les pointages des professeurs et la facturation mensuelle.
 Projet de groupe ISI Dakar, Master 1.
 Règle centrale : un professeur peut pointer de 30 minutes avant à 30 minutes après le début de son cours.
 
@@ -14,10 +14,11 @@ Règle centrale : un professeur peut pointer de 30 minutes avant à 30 minutes a
 6. [Pointage](#6-pointage)
 7. [API par module](#7-api-par-module)
 8. [Exemples](#8-exemples)
-9. [Tests](#9-tests)
-10. [Décisions de conception](#10-décisions-de-conception)
-11. [Équipe](#11-équipe)
-12. [Limites connues / travail restant](#12-limites-connues--travail-restant)
+9. [Front React](#9-front-react)
+10. [Tests](#10-tests)
+11. [Décisions de conception](#11-décisions-de-conception)
+12. [Équipe](#12-équipe)
+13. [Limites connues / travail restant](#13-limites-connues--travail-restant)
 
 ## 1. Stack
 
@@ -27,6 +28,7 @@ Règle centrale : un professeur peut pointer de 30 minutes avant à 30 minutes a
 | PHP | 8.2 ou plus (le `composer.lock` est résolu pour 8.2 grâce à `config.platform.php` dans `composer.json`) |
 | Base de données | PostgreSQL |
 | API | GraphQL avec Lighthouse, interface GraphiQL sur `/graphiql` |
+| Front | React 19 avec Vite, dans `frontend/` (voir [section 9](#9-front-react)) |
 | Tests | PHPUnit 11 |
 
 Pas de contrôleur REST : toute l'API est le schéma GraphQL (`graphql/*.graphql`, un fichier par module).
@@ -36,6 +38,7 @@ Pas de contrôleur REST : toute l'API est le schéma GraphQL (`graphql/*.graphql
 - PHP 8.2 ou plus, avec les extensions `pdo_pgsql`, `mbstring`, `xml`, `curl`, `zip`
 - Composer 2
 - PostgreSQL 14 ou plus
+- Node.js 20.19 ou plus, pour le front (section 9)
 
 ## 3. Installation
 
@@ -246,6 +249,7 @@ Tous les champs suivent les noms des colonnes. Les requêtes marquées `trashed`
 ## 8. Exemples
 
 Exécutés sur une base neuve (`php artisan migrate --seed`), dans GraphiQL. Réponses réelles, raccourcies.
+Ces exemples supposent une base vide : `--seed` crée maintenant des données de démonstration, donc les identifiants (`id`) seront différents.
 
 **Créer un professeur**
 
@@ -362,13 +366,50 @@ Une séance de 2 h acceptée, au taux du professeur (7500 FCFA/h) : 15000 FCFA. 
 
 Avec `APP_DEBUG=true` (valeur de `.env.example`), les erreurs contiennent aussi une trace technique dans `extensions` ; elle est retirée ci-dessus.
 
-## 9. Tests
+## 9. Front React
+
+L'interface est dans `frontend/` : React 19 avec Vite, en JavaScript, sans bibliothèque de composants ni client GraphQL (`src/api.js` est un simple `fetch`).
+
+**Prérequis :** Node.js 20.19 ou plus (ou 22.12 ou plus), et l'API installée (section 3).
+
+**Lancer les deux serveurs**, chacun dans son terminal :
+
+```bash
+# Terminal 1, à la racine du projet : l'API, sur http://localhost:8000
+php artisan serve
+```
+
+```bash
+# Terminal 2 : le front, sur http://localhost:5173
+cd frontend
+npm install
+npm run dev
+```
+
+Ouvrir ensuite http://localhost:5173. Vite redirige `/graphql` vers `http://localhost:8000` (`vite.config.js`) : aucune configuration CORS n'est nécessaire, mais l'API doit tourner sur le port 8000. Sinon, les écrans affichent « Impossible de joindre l'API ».
+
+| Écran | Adresse | Contenu |
+| --- | --- | --- |
+| Accueil | `/` | Présentation du projet, accès aux trois modules, contributeurs |
+| Affectations | `/affectations` | Emploi du temps filtré par professeur, classe ou jour ; pointage du jour ; ajout, modification et suppression |
+| Facturation | `/facturation` | Facture mensuelle d'un professeur : recherche, génération, lignes et total, suppression |
+| Gestion | `/gestion` | Professeurs, cours et classes : ajout, modification, suppression, affichage des supprimés et restauration ; Paramétrage (tolérance et taux horaire par défaut) |
+
+Les messages d'erreur de l'API (chevauchement, pointage refusé, facture existante…) sont affichés tels quels.
+
+| Commande (dans `frontend/`) | Rôle |
+| --- | --- |
+| `npm run dev` | Serveur de développement |
+| `npm run build` | Version de production, dans `frontend/dist/` |
+| `npm run lint` | Vérification du code avec oxlint |
+
+## 10. Tests
 
 ```bash
 php artisan test
 ```
 
-Les tests utilisent la base `pointage_test` (voir `phpunit.xml`) : elle est migrée au début, puis chaque test s'exécute dans une transaction annulée à la fin (`RefreshDatabase`). 67 tests sur `main` :
+Les tests utilisent la base `pointage_test` (voir `phpunit.xml`) : elle est migrée au début, puis chaque test s'exécute dans une transaction annulée à la fin (`RefreshDatabase`). 71 tests sur `main` :
 
 | Fichier | Ce qu'il couvre |
 | --- | --- |
@@ -388,7 +429,7 @@ Vérifier aussi le schéma GraphQL :
 php artisan lighthouse:validate-schema
 ```
 
-## 10. Décisions de conception
+## 11. Décisions de conception
 
 Décidées en réunion n°2 :
 
@@ -403,7 +444,7 @@ Décidées en réunion n°2 :
 
 Les conventions de code détaillées sont dans [CONVENTIONS.md](CONVENTIONS.md).
 
-## 11. Équipe
+## 12. Équipe
 
 | Rôle | Travail fusionné sur `main` |
 | --- | --- |
@@ -411,16 +452,14 @@ Les conventions de code détaillées sont dans [CONVENTIONS.md](CONVENTIONS.md).
 | Développeur B — amedsow | Module Cours : modèle et API GraphQL (fusionné sur main)  |
 | Développeur C — Youngshiesty | Module Classes, modèle Pointage, service et mutation `pointer` avec ses tests |
 
-## 12. Limites connues / travail restant
+## 13. Limites connues / travail restant
 
 **Pas encore sur `main`**
-- Seeders des affectations et des pointages(les données de bases sont en place).
 - Document d'exemples GraphQL.
 
 **Imperfections connues**
 - Messages de validation de Laravel en anglais (`APP_LOCALE=en`, pas de traductions françaises) ; les messages métier sont en français.
 - Les heures des affectations sont renvoyées au format `08:00:00` alors que le client les envoie au format `08:00`.
-- `updateProfesseur` avec un email déjà utilisé par un autre professeur renvoie `Internal server error` au lieu d'un message clair (l'index unique bloque bien la modification).
 - Le refus des chevauchements est vérifié par l'application seulement : deux créations simultanées du même créneau pourraient passer toutes les deux (pas de contrainte d'exclusion en base).
 - Les durées des lignes de facture sont arrondies au centième (1 h 20 = 1,33 h) alors que les montants sont calculés sur les minutes exactes : la somme des durées affichées peut différer du total d'heures de quelques centièmes.
-- `LigneFacture` expose `pointage_id` mais pas encore la relation vers le pointage.
+- `LigneFacture` expose `pointage_id` mais pas encore la relation vers le pointage : l'écran Facturation n'affiche donc pas le cours ni la classe de chaque ligne.

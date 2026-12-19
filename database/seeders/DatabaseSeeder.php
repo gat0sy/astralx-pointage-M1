@@ -23,7 +23,7 @@ class DatabaseSeeder extends Seeder
         Cours::factory(6)->create();
         Classe::factory(3)->create();
 
-                $this->call(AffectationSeeder::class);  
-                        $this->call(PointageSeeder::class);
+        $this->call(AffectationSeeder::class);
+        $this->call(PointageSeeder::class);
     }
 }

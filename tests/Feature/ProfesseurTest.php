@@ -44,6 +44,26 @@ class ProfesseurTest extends TestCase
         $this->assertSame(2, Professeur::withTrashed()->count());
     }
 
+    public function test_modification_avec_l_email_d_un_autre_professeur_actif_est_refusee(): void
+    {
+        Professeur::factory()->create(['email' => 'awa.diop@isi.sn']);
+        Professeur::factory()->create(['email' => 'ancien@isi.sn'])->delete();
+        $prof = Professeur::factory()->create(['email' => 'moussa.fall@isi.sn']);
+
+        $modifier = fn (string $email) => $this->graphQL('mutation ($id: ID!, $email: String!) {
+            updateProfesseur(id: $id, input: { email: $email }) { email }
+        }', ['id' => $prof->id, 'email' => $email]);
+
+        $modifier('awa.diop@isi.sn')
+            ->assertGraphQLErrorMessage('Cet email est déjà utilisé par un autre professeur.');
+        $this->assertSame('moussa.fall@isi.sn', $prof->fresh()->email);
+
+        // Son propre email, ou celui d'un professeur supprimé, restent acceptés.
+        $modifier('moussa.fall@isi.sn')->assertGraphQLErrorFree();
+        $modifier('ancien@isi.sn')->assertGraphQLErrorFree();
+        $this->assertSame('ancien@isi.sn', $prof->fresh()->email);
+    }
+
     public function test_suppression_soft_puis_restauration(): void
     {
         $prof = Professeur::factory()->create();
@@ -57,5 +77,22 @@ class ProfesseurTest extends TestCase
 
         $this->graphQL('mutation ($id: ID!) { restoreProfesseur(id: $id) { id } }', ['id' => $prof->id]);
         $this->assertNotSoftDeleted($prof);
+    }
+
+    public function test_restauration_refusee_si_l_email_a_ete_repris(): void
+    {
+        $ancien = Professeur::factory()->create(['email' => 'awa.diop@isi.sn']);
+        $ancien->delete();
+        $nouveau = Professeur::factory()->create(['email' => 'awa.diop@isi.sn']);
+
+        $restaurer = fn () => $this->graphQL('mutation ($id: ID!) { restoreProfesseur(id: $id) { id } }', ['id' => $ancien->id]);
+
+        $restaurer()->assertGraphQLErrorMessage('Impossible de restaurer ce professeur : son email est déjà utilisé par un autre professeur.');
+        $this->assertSoftDeleted($ancien);
+
+        // Une fois l'email libéré, la restauration passe.
+        $nouveau->delete();
+        $restaurer()->assertGraphQLErrorFree();
+        $this->assertNotSoftDeleted($ancien);
     }
 }
