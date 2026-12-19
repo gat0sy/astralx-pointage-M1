@@ -7,6 +7,10 @@ type Professeur {
   telephone: String
   specialite: String
   taux_horaire: Float
+  "Affectations actives : elles sont supprimées avec le professeur."
+  nb_affectations: Int! @count(relation: "affectations")
+  "Après restoreProfesseur : les affectations qui n'ont pas pu être restaurées, avec la raison. Vide sinon."
+  affectations_non_restaurees: [String!]! @rename(attribute: "affectationsNonRestaurees")
   created_at: DateTime!
   updated_at: DateTime!
   deleted_at: DateTime

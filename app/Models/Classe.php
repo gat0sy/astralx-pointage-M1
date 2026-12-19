@@ -29,8 +29,8 @@ class Classe extends Model
         // Refus de supprimer une classe qui a encore des affectations actives
         // (affectations() ignore les affectations supprimées).
         static::deleting(function (Classe $classe) {
-            if ($classe->affectations()->exists()) {
-                throw new Error('Impossible de supprimer cette classe : elle a encore des affectations actives.');
+            if ($actives = Affectation::resumerActives($classe->affectations())) {
+                throw new Error("Impossible de supprimer cette classe : elle a encore {$actives}");
             }
         });
     }

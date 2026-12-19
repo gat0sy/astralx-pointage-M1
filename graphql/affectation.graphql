@@ -9,6 +9,8 @@ type Affectation {
   heure_fin: String!
   date_debut: Date!
   date_fin: Date!
+  "Null si aucun pointage accepté. Sinon seule date_fin est modifiable, pas avant la date_cours de ce pointage."
+  dernier_pointage_accepte: Pointage @hasOne(relation: "dernierPointageAccepte")
   created_at: DateTime!
   updated_at: DateTime!
   deleted_at: DateTime

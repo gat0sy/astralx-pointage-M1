@@ -72,7 +72,7 @@ class CoursTest extends TestCase
         $affectation = Affectation::factory()->create(); // crée aussi son cours via CoursFactory
 
         $this->graphQL('mutation ($id: ID!) { deleteCours(id: $id) { id } }', ['id' => $affectation->cours_id])
-            ->assertGraphQLErrorMessage('Impossible de supprimer ce cours : il a encore des affectations actives.');
+            ->assertGraphQLErrorMessage("Impossible de supprimer ce cours : il a encore 1 affectation active, pour 1 professeur. Supprimez-la d'abord.");
         $this->assertNotSoftDeleted($affectation->cours);
 
         // Une fois l'affectation supprimée, le cours peut l'être.

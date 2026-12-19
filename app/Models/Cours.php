@@ -36,8 +36,8 @@ class Cours extends Model
         // Refus de supprimer un cours qui a encore des affectations actives
         // (affectations() ignore les affectations supprimées).
         static::deleting(function (Cours $cours) {
-            if ($cours->affectations()->exists()) {
-                throw new Error('Impossible de supprimer ce cours : il a encore des affectations actives.');
+            if ($actives = Affectation::resumerActives($cours->affectations())) {
+                throw new Error("Impossible de supprimer ce cours : il a encore {$actives}");
             }
         });
     }

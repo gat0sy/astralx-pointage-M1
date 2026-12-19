@@ -16,6 +16,9 @@ class Professeur extends Model
 
     protected $fillable = ['nom', 'prenom', 'email', 'telephone', 'specialite', 'taux_horaire'];
 
+    /** @var list<string> Rempli seulement par une restauration, jamais enregistré. */
+    public array $affectationsNonRestaurees = [];
+
     protected function casts(): array
     {
         return ['taux_horaire' => 'float'];
@@ -39,13 +42,30 @@ class Professeur extends Model
             }
         });
 
-        // Refus de supprimer un professeur qui a encore des affectations actives
-        // (affectations() ignore les affectations supprimées).
+        // Supprimer un professeur supprime aussi ses affectations actives. Elles sont marquées
+        // pour que la restauration ne ramène qu'elles, pas celles supprimées avant.
         static::deleting(function (Professeur $professeur) {
-            if ($professeur->affectations()->exists()) {
-                throw new Error('Impossible de supprimer ce professeur : il a encore des affectations actives.');
-            }
+            $professeur->affectations()->update(['supprimee_avec_professeur' => true, 'deleted_at' => now()]);
         });
+
+        static::restored(fn (Professeur $professeur) => $professeur->restaurerAffectations());
+    }
+
+    /**
+     * Restaure les affectations supprimées avec le professeur. Celles qui ne peuvent plus
+     * l'être (créneau repris, cours ou classe supprimés) restent supprimées et sont signalées.
+     */
+    private function restaurerAffectations(): void
+    {
+        $this->affectationsNonRestaurees = [];
+
+        foreach ($this->affectations()->onlyTrashed()->where('supprimee_avec_professeur', true)->orderBy('id')->get() as $affectation) {
+            try {
+                $affectation->restore();
+            } catch (Error $e) {
+                $this->affectationsNonRestaurees[] = "{$affectation->libelle()} : {$e->getMessage()}";
+            }
+        }
     }
 
     public function affectations(): HasMany
