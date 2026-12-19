@@ -136,6 +136,31 @@ class AffectationTest extends TestCase
         $this->assertSoftDeleted($sansClasse);
     }
 
+    public function test_une_affectation_bloquee_revient_en_supprimant_puis_restaurant_a_nouveau_le_professeur(): void
+    {
+        $prise = $this->creerAffectation();
+        $prof = $prise->professeur;
+        $sansClasse = $this->creerAffectation(['professeur_id' => $prof->id, 'jour_semaine' => 3]);
+
+        $this->graphQL(self::SUPPRIMER_PROF, ['id' => $prof->id])->assertGraphQLErrorFree();
+        $remplacante = $this->creerAffectation(['classe_id' => $prise->classe_id]);
+        $sansClasse->classe->delete();
+        $this->graphQL(self::RESTAURER_PROF, ['id' => $prof->id])
+            ->assertJsonCount(2, 'data.restoreProfesseur.affectations_non_restaurees');
+
+        // On corrige les deux causes, puis on recommence.
+        $remplacante->delete();
+        $sansClasse->classe->restore();
+        $this->graphQL(self::SUPPRIMER_PROF, ['id' => $prof->id])->assertGraphQLErrorFree();
+        $this->graphQL(self::RESTAURER_PROF, ['id' => $prof->id])
+            ->assertGraphQLErrorFree()
+            ->assertJsonPath('data.restoreProfesseur.affectations_non_restaurees', []);
+
+        $this->assertNotSoftDeleted($prise);
+        $this->assertNotSoftDeleted($sansClasse);
+        $this->assertSoftDeleted($remplacante);
+    }
+
     public function test_restaurer_une_affectation_dont_le_professeur_est_supprime_est_refuse(): void
     {
         $affectation = $this->creerAffectation();
