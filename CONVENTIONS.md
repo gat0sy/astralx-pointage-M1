@@ -12,7 +12,7 @@ Rien n'est jamais supprimé physiquement.
 - Interdit : `forceDelete()`, la directive `@forceDelete`, `DB::table(...)->delete()`, `cascadeOnDelete()`.
 - Mutation de suppression = `@delete` (devient logique grâce au trait) + mutation `@restore` associée, avec les arguments en `@whereKey`.
 - Les requêtes de liste portent `@softDeletes` (ajoute l'argument `trashed: WITH | ONLY | WITHOUT`).
-- Supprimer un parent qui a encore des enfants actifs est refusé : lever une `GraphQL\Error\Error` dans l'événement `deleting` du modèle.
+- Supprimer un cours ou une classe qui a encore des affectations actives est refusé (supprimer un professeur supprime aussi ses affectations) : lever une `GraphQL\Error\Error` dans l'événement `deleting` du modèle.
 - Les données passées (facturation) se lisent avec `withTrashed()`.
 
 ## Unicité

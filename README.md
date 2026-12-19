@@ -90,6 +90,14 @@ Réponse attendue :
 {"data":{"ping":"pong"}}
 ```
 
+**Après chaque `git pull`**, appliquer les nouvelles migrations :
+
+```bash
+php artisan migrate
+```
+
+Les deux dernières ajoutent chacune une colonne à `affectations`, sans toucher aux données existantes : `supprimee_avec_professeur` (affectation supprimée en même temps que son professeur) et `seance_modifiee_at` (dernière modification d'un champ autre que la date de fin). Sans elles, supprimer un professeur ou modifier une affectation échoue.
+
 ## 4. Modèle de données
 
 ![MCD](docs/MCD_pointage.svg)
@@ -123,19 +131,23 @@ Réponse attendue :
 | `pointages` | `statut` vaut `ACCEPTE` ou `REFUSE` |
 | `factures` | `mois` au format `AAAA-MM` |
 
-Aucune clé étrangère n'est en suppression en cascade.
+Aucune clé étrangère n'est en suppression en cascade : la suppression des affectations avec leur professeur (section 5) est une suppression logique, faite par l'application.
 
 ## 5. Règles métier
 
 **Suppression logique partout**
 - Supprimer = renseigner `deleted_at`. Chaque module qui peut supprimer a une mutation `restore…`.
 - Les listes acceptent l'argument `trashed: WITH | ONLY | WITHOUT` (sans argument : seulement les lignes actives).
-- Supprimer un professeur, une classe ou un cours qui a encore des affectations actives est refusé avec un message clair.
+- **Professeur :** le supprimer supprime aussi ses affectations actives. Le restaurer ramène ces affectations-là, pas celles supprimées avant lui. Celles qui ne peuvent pas revenir (créneau repris, cours ou classe supprimé) restent supprimées et sont listées avec leur raison. Pour les récupérer : corriger la cause, puis supprimer et restaurer à nouveau le professeur.
+- **Cours et classe :** la suppression est refusée tant qu'il reste des affectations actives ; le message donne leur nombre et celui des professeurs concernés.
+- **Affectation :** la restauration est refusée si son professeur, son cours ou sa classe est supprimé, ou si le créneau a été repris.
+- **Pointage accepté :** la restauration est refusée s'il ne correspond plus à son affectation (jour, heure, période, ou affectation modifiée depuis sa suppression), ou si le professeur a un autre pointage accepté sur un créneau qui chevauche celui-ci. Un pointage refusé se restaure toujours.
 
 **Affectations**
 - Deux affectations du même professeur ou de la même classe ne peuvent pas se chevaucher : même jour, périodes de validité qui se croisent, et horaires qui se recouvrent.
 - Les créneaux qui se touchent sont acceptés (08:00–10:00 puis 10:00–12:00).
 - Une heure de fin avant l'heure de début, ou une date de fin avant la date de début, est refusée avec un message en français.
+- Dès qu'une affectation a un pointage accepté, seule sa date de fin peut changer, et jamais avant le dernier pointage accepté : la facturation lit le professeur et les heures de l'affectation. Pour changer le reste, terminer l'affectation et en créer une nouvelle à partir du lendemain.
 
 **Paramétrage**
 - Deux paramètres : `tolerance_minutes` (30) et `taux_horaire_defaut` (5000 FCFA).
@@ -160,6 +172,7 @@ Le professeur envoie seulement l'identifiant de son affectation (`pointer(affect
 3. Aujourd'hui est entre `date_debut` et `date_fin` de l'affectation.
 4. L'heure actuelle est entre « début du cours − tolérance » et « début du cours + tolérance », bornes incluses : −30 et +30 minutes acceptés, −31 et +31 refusés. La tolérance vient du Paramétrage (`tolerance_minutes`).
 5. Il n'y a pas déjà un pointage accepté pour cette affectation aujourd'hui.
+6. Le professeur n'a pas déjà un pointage accepté aujourd'hui sur un créneau qui chevauche celui-ci, même pour une affectation supprimée depuis. Sinon, supprimer puis recréer une affectation ferait facturer deux fois la même séance. Deux créneaux qui se touchent sont acceptés.
 
 - Heure de référence : l'heure du serveur (fuseau `Africa/Dakar`), jamais envoyée par le client.
 - Pour un pointage accepté, `motif_refus` vaut `null` : il n'y a pas de motif.
@@ -179,12 +192,12 @@ Tous les champs suivent les noms des colonnes. Les requêtes marquées `trashed`
 
 | Opération | Rôle |
 | --- | --- |
-| `professeurs` (trashed) | Liste des professeurs |
+| `professeurs` (trashed) | Liste des professeurs ; `nb_affectations` donne le nombre d'affectations actives |
 | `professeur(id)` (trashed) | Un professeur |
 | `createProfesseur(input)` | Créer (email unique parmi les professeurs actifs) |
 | `updateProfesseur(id, input)` | Modifier |
-| `deleteProfesseur(id)` | Supprimer (refusé s'il a des affectations actives) |
-| `restoreProfesseur(id)` | Restaurer |
+| `deleteProfesseur(id)` | Supprimer, avec ses affectations actives |
+| `restoreProfesseur(id)` | Restaurer, avec les affectations supprimées en même temps ; `affectations_non_restaurees` liste celles qui n'ont pas pu revenir |
 
 **Paramétrage** (`graphql/parametre.graphql`)
 
@@ -202,7 +215,7 @@ Tous les champs suivent les noms des colonnes. Les requêtes marquées `trashed`
 | `coursById(id)` (trashed) | Un cours |
 | `createCours(input)` | Créer (code unique parmi les cours actifs, 20 caractères max.) |
 | `updateCours(id, input)` | Modifier |
-| `deleteCours(id)` | Supprimer (refusé s'il a des affectations actives) |
+| `deleteCours(id)` | Supprimer (refusé s'il a des affectations actives, avec leur nombre) |
 | `restoreCours(id)` | Restaurer |
 
 **Classes** (`graphql/classe.graphql`)
@@ -213,7 +226,7 @@ Tous les champs suivent les noms des colonnes. Les requêtes marquées `trashed`
 | `classe(id)` (trashed) | Une classe |
 | `createClasse(input)` | Créer (code unique parmi les classes actives, 20 caractères max.) |
 | `updateClasse(id, input)` | Modifier |
-| `deleteClasse(id)` | Supprimer (refusé s'il reste des affectations actives) |
+| `deleteClasse(id)` | Supprimer (refusé s'il reste des affectations actives, avec leur nombre) |
 | `restoreClasse(id)` | Restaurer |
 
 **Affectations** (`graphql/affectation.graphql`)
@@ -221,11 +234,11 @@ Tous les champs suivent les noms des colonnes. Les requêtes marquées `trashed`
 | Opération | Rôle |
 | --- | --- |
 | `affectations(professeur_id, classe_id, jour_semaine)` (trashed) | Liste, filtres facultatifs |
-| `affectation(id)` (trashed) | Une affectation, avec `professeur`, `cours` et `classe` |
+| `affectation(id)` (trashed) | Une affectation, avec `professeur`, `cours`, `classe` et `dernier_pointage_accepte` (`null` si elle n'a jamais été pointée) |
 | `createAffectation(input)` | Créer (heures au format `HH:MM`, chevauchements refusés) |
-| `updateAffectation(id, input)` | Modifier (mêmes contrôles) |
+| `updateAffectation(id, input)` | Modifier (mêmes contrôles ; seulement `date_fin` si elle est déjà pointée) |
 | `deleteAffectation(id)` | Supprimer |
-| `restoreAffectation(id)` | Restaurer (refusé si le créneau est pris entre-temps) |
+| `restoreAffectation(id)` | Restaurer (refusé si le créneau est pris entre-temps, ou si le professeur, le cours ou la classe est supprimé) |
 
 **Facturation** (`graphql/facture.graphql`)
 
@@ -244,7 +257,7 @@ Tous les champs suivent les noms des colonnes. Les requêtes marquées `trashed`
 | `pointages(affectation_id, statut, date_cours)` (trashed) | Liste, filtres facultatifs |
 | `pointer(affectation_id)` | Pointer maintenant (heure du serveur) : renvoie le pointage, `ACCEPTE` ou `REFUSE` avec son motif |
 | `deletePointage(id)` | Supprimer (un pointage supprimé est annulé : il n'est plus facturé) |
-| `restorePointage(id)` | Restaurer |
+| `restorePointage(id)` | Restaurer (refusé si un pointage accepté ne correspond plus à son affectation) |
 
 ## 8. Exemples
 
@@ -292,10 +305,20 @@ Le même professeur, le même mardi, de 09:00 à 11:00 :
 
 **Supprimer, lister avec `trashed: WITH`, restaurer**
 
-Supprimer un professeur qui a une affectation active est refusé :
+Supprimer une classe (ou un cours) qui a une affectation active est refusé :
 
 ```json
-{"errors":[{"message":"Impossible de supprimer ce professeur : il a encore des affectations actives.","path":["deleteProfesseur"]}],"data":{"deleteProfesseur":null}}
+{"errors":[{"message":"Impossible de supprimer cette classe : elle a encore 1 affectation active, pour 1 professeur. Supprimez-la d'abord.","path":["deleteClasse"]}],"data":{"deleteClasse":null}}
+```
+
+Supprimer un professeur (`deleteProfesseur`) supprime aussi ses affectations. Le restaurer les ramène :
+
+```graphql
+mutation { restoreProfesseur(id: 1) { nom nb_affectations affectations_non_restaurees } }
+```
+
+```json
+{"data":{"restoreProfesseur":{"nom":"Diop","nb_affectations":1,"affectations_non_restaurees":[]}}}
 ```
 
 Une classe sans affectation (id 2, code `L3RS`) :
@@ -391,8 +414,8 @@ Ouvrir ensuite http://localhost:5173. Vite redirige `/graphql` vers `http://loca
 | Écran | Adresse | Contenu |
 | --- | --- | --- |
 | Accueil | `/` | Présentation du projet, accès aux trois modules, contributeurs |
-| Affectations | `/affectations` | Emploi du temps filtré par professeur, classe ou jour ; pointage du jour ; ajout, modification et suppression |
-| Facturation | `/facturation` | Facture mensuelle d'un professeur : recherche, génération, lignes et total, suppression |
+| Affectations | `/affectations` | Emploi du temps filtré par professeur, classe ou jour ; pointage du jour ; ajout, modification (date de fin seulement si déjà pointée) et suppression |
+| Facturation | `/facturation` | Facture mensuelle d'un professeur : recherche, génération, lignes et total, suppression ; les professeurs supprimés restent dans la liste |
 | Gestion | `/gestion` | Professeurs, cours et classes : ajout, modification, suppression, affichage des supprimés et restauration ; Paramétrage (tolérance et taux horaire par défaut) |
 
 Les messages d'erreur de l'API (chevauchement, pointage refusé, facture existante…) sont affichés tels quels.
@@ -409,7 +432,7 @@ Les messages d'erreur de l'API (chevauchement, pointage refusé, facture existan
 php artisan test
 ```
 
-Les tests utilisent la base `pointage_test` (voir `phpunit.xml`) : elle est migrée au début, puis chaque test s'exécute dans une transaction annulée à la fin (`RefreshDatabase`). 71 tests sur `main` :
+Les tests utilisent la base `pointage_test` (voir `phpunit.xml`) : elle est migrée au début, puis chaque test s'exécute dans une transaction annulée à la fin (`RefreshDatabase`). 93 tests :
 
 | Fichier | Ce qu'il couvre |
 | --- | --- |
@@ -417,9 +440,10 @@ Les tests utilisent la base `pointage_test` (voir `phpunit.xml`) : elle est migr
 | `tests/Feature/ParametreTest.php` | `Parametre::valeur()`, seeder relancé sans écraser une valeur modifiée, refus des valeurs non entières ou négatives |
 | `tests/Feature/CoursTest.php` | CRUD, unicité et longueur du code, suppression logique, refus de supprimer un cours affecté |
 | `tests/Feature/ClasseTest.php` | Création, suppression logique et restauration, réutilisation d'un code supprimé |
-| `tests/Feature/AffectationTest.php` | Création via GraphQL, messages d'erreur clairs, suppression / restauration, refus de supprimer un professeur ou une classe affectés |
+| `tests/Feature/AffectationTest.php` | Création via GraphQL, messages d'erreur clairs, suppression / restauration, professeur supprimé et restauré avec ses affectations, refus de supprimer une classe affectée |
+| `tests/Feature/AffectationPointeeTest.php` | Champs verrouillés d'une affectation pointée, règle de la date de fin, restauration d'un pointage |
 | `tests/Feature/ChevauchementTest.php` | Refus des créneaux qui se chevauchent (même professeur, même classe), créneaux contigus, autres jours, autres périodes, restauration en conflit |
-| `tests/Feature/PointageTest.php` | La fenêtre de pointage minute par minute (−31, −30, à l'heure, +30, +31), mauvais jour, hors période, un seul pointage accepté par séance, tolérance lue dans le Paramétrage, refus enregistrés |
+| `tests/Feature/PointageTest.php` | La fenêtre de pointage minute par minute (−31, −30, à l'heure, +30, +31), mauvais jour, hors période, un seul pointage accepté par séance et par créneau, tolérance lue dans le Paramétrage, refus enregistrés |
 | `tests/Feature/FacturationTest.php` | Pointages pris en compte, taux par défaut, affectation ou professeur supprimés, mois déjà facturé, régénération, facture figée, montants en FCFA entiers |
 | `tests/Feature/ExampleTest.php`, `tests/Unit/ExampleTest.php` | Tests par défaut de Laravel |
 
@@ -438,7 +462,7 @@ Décidées en réunion n°2 :
 3. Tolérance : `tolerance_minutes = 30` dans le Paramétrage, bornes incluses.
 4. Heure de référence : l'heure du serveur, jamais envoyée par le client (fuseau `Africa/Dakar`, réglé par `APP_TIMEZONE`).
 5. Un seul pointage accepté par affectation et par jour ; les tentatives refusées sont enregistrées avec un motif.
-6. Suppression logique : index uniques partiels, refus de supprimer un parent qui a des enfants actifs ; la facturation compte les affectations et les professeurs supprimés depuis (un pointage supprimé, lui, est annulé).
+6. Suppression logique : index uniques partiels, refus de supprimer un cours ou une classe qui a des affectations actives ; supprimer un professeur supprime aussi ses affectations, et le restaurer les ramène (règle modifiée après la réunion) ; la facturation compte les affectations et les professeurs supprimés depuis (un pointage supprimé, lui, est annulé).
 7. Facturation : durée = `heure_fin − heure_debut`, montant = durée × taux (en FCFA entiers, calculé sur les minutes), facture figée ; pour regénérer, supprimer puis générer.
 8. Lighthouse, un fichier `.graphql` par module importé depuis `schema.graphql`.
 
@@ -463,3 +487,5 @@ Les conventions de code détaillées sont dans [CONVENTIONS.md](CONVENTIONS.md).
 - Le refus des chevauchements est vérifié par l'application seulement : deux créations simultanées du même créneau pourraient passer toutes les deux (pas de contrainte d'exclusion en base).
 - Les durées des lignes de facture sont arrondies au centième (1 h 20 = 1,33 h) alors que les montants sont calculés sur les minutes exactes : la somme des durées affichées peut différer du total d'heures de quelques centièmes.
 - `LigneFacture` expose `pointage_id` mais pas encore la relation vers le pointage : l'écran Facturation n'affiche donc pas le cours ni la classe de chaque ligne.
+- Aucun écran ne liste les affectations supprimées : en restaurer une seule se fait dans GraphiQL (`restoreAffectation`).
+- Restaurer un cours ou une classe dont le code a été repris entre-temps renvoie « Internal server error » au lieu d'un message clair (la restauration est bien refusée).
