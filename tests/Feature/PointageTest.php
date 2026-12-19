@@ -85,4 +85,30 @@ class PointageTest extends TestCase
             'statut' => 'REFUSE',
         ]);
     }
+
+    public function test_un_meme_creneau_ne_peut_pas_etre_pointe_deux_fois_via_une_autre_affectation(): void
+    {
+        $this->assertSame('ACCEPTE', $this->pointerA('2026-12-15 08:00:00')['statut']);
+
+        // Supprimer l'affectation pointée puis la recréer ne permet pas de repointer la séance.
+        $creneau = $this->affectation->only(['professeur_id', 'cours_id', 'classe_id', 'jour_semaine', 'date_debut', 'date_fin']);
+        $this->affectation->delete();
+        $this->affectation = Affectation::factory()->create(['heure_debut' => '08:15', 'heure_fin' => '10:00'] + $creneau);
+
+        $second = $this->pointerA('2026-12-15 08:10:00');
+        $this->assertSame('REFUSE', $second['statut']);
+        $this->assertSame("Ce professeur a déjà pointé aujourd'hui sur un créneau qui chevauche celui-ci.", $second['motif_refus']);
+
+        // La semaine suivante, la nouvelle affectation se pointe normalement.
+        $this->assertSame('ACCEPTE', $this->pointerA('2026-12-22 08:10:00')['statut']);
+
+        // Un créneau qui touche le premier sans le chevaucher reste accepté, comme celui d'un autre professeur.
+        $this->affectation = Affectation::factory()->create(['heure_debut' => '10:00', 'heure_fin' => '12:00'] + $creneau);
+        $this->assertSame('ACCEPTE', $this->pointerA('2026-12-15 10:00:00')['statut']);
+        $this->affectation = Affectation::factory()->create([
+            'jour_semaine' => 2, 'heure_debut' => '08:00', 'heure_fin' => '10:00',
+            'date_debut' => '2026-10-01', 'date_fin' => '2027-06-30',
+        ]);
+        $this->assertSame('ACCEPTE', $this->pointerA('2026-12-15 08:00:00')['statut']);
+    }
 }
