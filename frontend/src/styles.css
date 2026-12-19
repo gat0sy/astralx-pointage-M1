@@ -953,3 +953,44 @@ textarea {
 .t tfoot .total {
   font-weight: 700;
 }
+
+/* ---------- Locked affectation, restore report ---------- */
+.f:disabled,
+.day-btn:disabled {
+  background: var(--bg);
+  color: var(--text-muted);
+  opacity: 1;
+  cursor: not-allowed;
+}
+.day-btn:disabled[aria-pressed='true'] {
+  border-color: var(--text-muted);
+  background: var(--text-muted);
+  color: #ffffff;
+}
+.locked-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: var(--r-input);
+  background: var(--primary-tint);
+  color: var(--primary-dark);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.locked-note svg {
+  flex: none;
+}
+.alert ul {
+  max-height: 40vh;
+  margin: 6px 0;
+  padding-left: 18px;
+  overflow-y: auto;
+}
+.alert li + li {
+  margin-top: 4px;
+}
+.alert-closable:has(ul) {
+  padding-block: 12px 8px;
+}

@@ -154,6 +154,15 @@ export function CloseIcon(props) {
   )
 }
 
+export function LockIcon(props) {
+  return (
+    <Svg {...props}>
+      <rect x="5" y="11" width="14" height="9" rx="2" />
+      <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+    </Svg>
+  )
+}
+
 export function CheckIcon(props) {
   return (
     <Svg size={14} strokeWidth="2.5" {...props}>

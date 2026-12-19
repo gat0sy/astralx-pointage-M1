@@ -1,14 +1,14 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { gql } from '../api.js'
-import { nomComplet } from '../format.js'
+import { dateChiffres, nomComplet } from '../format.js'
 import Alert from './Alert.jsx'
 import DayPicker from './DayPicker.jsx'
-import { CalendarIcon } from './Icons.jsx'
+import { CalendarIcon, LockIcon } from './Icons.jsx'
 import Modal from './Modal.jsx'
 
 // Select, or a message when there is nothing to choose from yet.
-function Choix({ label, empty, options, value, onChange }) {
+function Choix({ label, empty, options, value, onChange, disabled }) {
   if (options.length === 0) {
     return (
       <div className="lb">
@@ -22,7 +22,7 @@ function Choix({ label, empty, options, value, onChange }) {
   return (
     <label className="lb">
       {label}
-      <select className="f" required value={value} onChange={onChange}>
+      <select className="f" required disabled={disabled} value={value} onChange={onChange}>
         <option value="">Choisir…</option>
         {options.map((o) => (
           <option key={o.id} value={o.id}>
@@ -37,6 +37,9 @@ function Choix({ label, empty, options, value, onChange }) {
 // Add popup (affectation = null) or edit popup. onSaved is called after a successful save.
 export default function AffectationModal({ affectation, jourParDefaut, professeurs, cours, classes, onClose, onSaved }) {
   const a = affectation
+  // Once clocked in, an affectation is locked except its end date (same rule as the API).
+  const dernierPointage = a?.dernier_pointage_accepte?.date_cours
+  const locked = Boolean(dernierPointage)
   const [values, setValues] = useState({
     professeur_id: a?.professeur.id ?? '',
     cours_id: a?.cours.id ?? '',
@@ -61,7 +64,7 @@ export default function AffectationModal({ affectation, jourParDefaut, professeu
       if (a) {
         await gql(
           'mutation ($id: ID!, $input: UpdateAffectationInput!) { updateAffectation(id: $id, input: $input) { id } }',
-          { id: a.id, input: values },
+          { id: a.id, input: locked ? { date_fin: values.date_fin } : values },
         )
       } else {
         await gql('mutation ($input: CreateAffectationInput!) { createAffectation(input: $input) { id } }', {
@@ -93,10 +96,21 @@ export default function AffectationModal({ affectation, jourParDefaut, professeu
         </>
       }
     >
+      {locked && (
+        <p className="locked-note">
+          <LockIcon />
+          <span>
+            Cette affectation a déjà des pointages acceptés : seule la date de fin peut être modifiée, au plus tôt le{' '}
+            {dateChiffres(dernierPointage)}. Pour changer le reste, terminez-la et créez-en une nouvelle à partir du
+            lendemain.
+          </span>
+        </p>
+      )}
       <Alert>{error}</Alert>
       <div className="fields">
         <Choix
           label="Professeur"
+          disabled={locked}
           empty="un professeur"
           options={professeurs.map((p) => ({ id: p.id, texte: nomComplet(p) }))}
           value={values.professeur_id}
@@ -105,6 +119,7 @@ export default function AffectationModal({ affectation, jourParDefaut, professeu
         <div className="fields-row">
           <Choix
             label="Cours"
+            disabled={locked}
             empty="un cours"
             options={cours.map((c) => ({ id: c.id, texte: `${c.intitule} (${c.code})` }))}
             value={values.cours_id}
@@ -112,6 +127,7 @@ export default function AffectationModal({ affectation, jourParDefaut, professeu
           />
           <Choix
             label="Classe"
+            disabled={locked}
             empty="une classe"
             options={classes.map((c) => ({ id: c.id, texte: `${c.libelle} (${c.code})` }))}
             value={values.classe_id}
@@ -120,26 +136,26 @@ export default function AffectationModal({ affectation, jourParDefaut, professeu
         </div>
         <div className="lb">
           Jour
-          <DayPicker value={values.jour_semaine} onChange={(j) => setValues((v) => ({ ...v, jour_semaine: j }))} />
+          <DayPicker disabled={locked} value={values.jour_semaine} onChange={(j) => setValues((v) => ({ ...v, jour_semaine: j }))} />
         </div>
         <div className="fields-row">
           <label className="lb">
             Heure de début
-            <input className={timeClass} type="time" required value={values.heure_debut} onChange={set('heure_debut')} />
+            <input className={timeClass} type="time" required disabled={locked} value={values.heure_debut} onChange={set('heure_debut')} />
           </label>
           <label className="lb">
             Heure de fin
-            <input className={timeClass} type="time" required value={values.heure_fin} onChange={set('heure_fin')} />
+            <input className={timeClass} type="time" required disabled={locked} value={values.heure_fin} onChange={set('heure_fin')} />
           </label>
         </div>
         <div className="fields-row">
           <label className="lb">
             Du
-            <input className="f" type="date" required value={values.date_debut} onChange={set('date_debut')} />
+            <input className="f" type="date" required disabled={locked} value={values.date_debut} onChange={set('date_debut')} />
           </label>
           <label className="lb">
             Au
-            <input className="f" type="date" required value={values.date_fin} onChange={set('date_fin')} />
+            <input className="f" type="date" required min={dernierPointage} value={values.date_fin} onChange={set('date_fin')} />
           </label>
         </div>
       </div>

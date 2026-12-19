@@ -14,7 +14,7 @@ export default function Modal({ title, icon, wide, onClose, onSubmit, actions, c
 
   useEffect(() => {
     const opener = document.activeElement
-    const first = ref.current.querySelector('input, select, textarea')
+    const first = ref.current.querySelector(':is(input, select, textarea):enabled')
     ;(first ?? ref.current).focus()
     const onKey = (e) => {
       if (e.key === 'Escape') onCloseRef.current()

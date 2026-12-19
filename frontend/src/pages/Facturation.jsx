@@ -8,7 +8,11 @@ import { PersonIcon, ReceiptIcon, TrashIcon } from '../components/Icons.jsx'
 const FACTURE = 'id mois total_heures taux_horaire montant created_at lignes { id date_cours duree_heures montant }'
 const MOIS_VALIDE = /^\d{4}-(0[1-9]|1[0-2])$/
 
-const parNom = (a, b) => a.nom.localeCompare(b.nom, 'fr') || a.prenom.localeCompare(b.prenom, 'fr')
+// Deleted professeurs last: their past sessions can still be billed.
+const parNom = (a, b) =>
+  Number(a.deleted_at !== null) - Number(b.deleted_at !== null) ||
+  a.nom.localeCompare(b.nom, 'fr') ||
+  a.prenom.localeCompare(b.prenom, 'fr')
 
 function Facture({ facture, professeur, busy, onDelete }) {
   const lignes = [...facture.lignes].sort((a, b) => a.date_cours.localeCompare(b.date_cours))
@@ -100,7 +104,7 @@ export default function Facturation() {
 
   useEffect(() => {
     let ignore = false
-    gql('{ professeurs { id nom prenom } }')
+    gql('{ professeurs(trashed: WITH) { id nom prenom deleted_at } }')
       .then((data) => {
         if (ignore) return
         const tries = [...data.professeurs].sort(parNom)
@@ -237,6 +241,7 @@ export default function Facturation() {
             {professeurs?.map((p) => (
               <option key={p.id} value={p.id}>
                 {nomComplet(p)}
+                {p.deleted_at && ' (supprimé)'}
               </option>
             ))}
           </select>

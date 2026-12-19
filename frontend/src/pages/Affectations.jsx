@@ -11,16 +11,16 @@ import EmptyState from '../components/EmptyState.jsx'
 import IconToggleGroup from '../components/IconToggleGroup.jsx'
 import { CalendarIcon, CapIcon, CheckIcon, PersonIcon, PlusIcon, SearchIcon } from '../components/Icons.jsx'
 
-const POINTAGES = 'pointages(date_cours: $jour) { affectation { id } statut motif_refus pointe_at }'
 const LISTE = `query ($jour: Date!) {
   affectations {
     id jour_semaine heure_debut heure_fin date_debut date_fin
     professeur { id nom prenom } cours { id code intitule } classe { id code libelle }
+    dernier_pointage_accepte { date_cours }
   }
   professeurs { id nom prenom }
   cours { id code intitule }
   classes { id code libelle }
-  ${POINTAGES}
+  pointages(date_cours: $jour) { affectation { id } statut motif_refus pointe_at }
 }`
 const VIDE = { affectations: [], professeurs: [], cours: [], classes: [], pointages: [] }
 
@@ -36,6 +36,17 @@ const parCreneau = (a, b) =>
   a.jour_semaine - b.jour_semaine ||
   a.heure_debut.localeCompare(b.heure_debut) ||
   parNom(a.professeur, b.professeur)
+
+async function charger(jour) {
+  const data = await gql(LISTE, { jour })
+  return {
+    affectations: [...data.affectations].sort(parCreneau),
+    professeurs: [...data.professeurs].sort(parNom),
+    cours: [...data.cours].sort(parCode),
+    classes: [...data.classes].sort(parCode),
+    pointages: data.pointages,
+  }
+}
 
 // Pointage to show for an affectation: the accepted one if any (a later "Déjà pointé" refusal
 // must not hide it), else the latest refusal.
@@ -74,20 +85,9 @@ export default function Affectations() {
 
   useEffect(() => {
     let ignore = false
-    gql(LISTE, { jour })
+    charger(jour)
       .then((data) => {
-        if (ignore) return
-        setResult({
-          loaded: true,
-          failed: false,
-          data: {
-            affectations: [...data.affectations].sort(parCreneau),
-            professeurs: [...data.professeurs].sort(parNom),
-            cours: [...data.cours].sort(parCode),
-            classes: [...data.classes].sort(parCode),
-            pointages: data.pointages,
-          },
-        })
+        if (!ignore) setResult({ loaded: true, failed: false, data })
       })
       .catch((e) => {
         if (ignore) return
@@ -111,11 +111,12 @@ export default function Affectations() {
         { id: a.id },
       )
       if (p.statut === 'REFUSE') setError(`Pointage refusé — ${p.motif_refus}`)
-      const data = await gql(`query ($jour: Date!) { ${POINTAGES} }`, { jour }).catch((e) => {
+      // The whole list, not just the pointages: a first clock-in also locks the affectation.
+      const data = await charger(jour).catch((e) => {
         throw new Error(pasAJour(e))
       })
       memoriserFocus(a.id)
-      setResult((r) => ({ ...r, data: { ...r.data, pointages: data.pointages } }))
+      setResult({ loaded: true, failed: false, data })
     } catch (e) {
       setError(e.message)
     } finally {
@@ -125,7 +126,8 @@ export default function Affectations() {
 
   const remove = async (a) => {
     const nom = `${a.cours.intitule}, ${nomComplet(a.professeur)}, ${JOURS[a.jour_semaine - 1].nom.toLowerCase()}`
-    if (!window.confirm(`Supprimer l'affectation « ${nom} » ?`)) return
+    const suite = a.dernier_pointage_accepte ? ' Ses pointages acceptés restent facturés.' : ''
+    if (!window.confirm(`Supprimer l'affectation « ${nom} » ?${suite}`)) return
     try {
       await gql('mutation ($id: ID!) { deleteAffectation(id: $id) { id } }', { id: a.id })
       setError('')

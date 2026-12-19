@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { gql, pasAJour } from '../api.js'
-import { nombre } from '../format.js'
+import { nombre, nomComplet } from '../format.js'
 import { useFocusApresAction } from '../useFocusApresAction.js'
 import ActionsPill from '../components/ActionsPill.jsx'
 import Alert from '../components/Alert.jsx'
@@ -34,6 +34,27 @@ const ENTITIES = {
     update: 'updateProfesseur',
     remove: 'deleteProfesseur',
     restore: 'restoreProfesseur',
+    // Deleting a professeur also deletes the active affectations. The number is read just before
+    // asking: the list on screen may be out of date.
+    avantSuppression: async (r) => {
+      const { professeur } = await gql('query ($id: ID!) { professeur(id: $id) { nb_affectations } }', { id: r.id })
+      const n = professeur?.nb_affectations ?? 0
+      if (n === 0) return ''
+      return n === 1 ? 'Son affectation sera aussi supprimée. ' : `Ses ${n} affectations seront aussi supprimées. `
+    },
+    champsRestauration: 'id affectations_non_restaurees',
+    apresRestauration: (r, { affectations_non_restaurees: perdues }) =>
+      perdues.length > 0 && (
+        <>
+          {nomComplet(r)} est restauré, mais{' '}
+          {perdues.length === 1 ? "1 affectation n'a pas pu l'être" : `${perdues.length} affectations n'ont pas pu l'être`} :
+          <ul>
+            {perdues.map((p) => (
+              <li key={p}>{p}</li>
+            ))}
+          </ul>
+        </>
+      ),
     inputType: 'ProfesseurInput',
     addLabel: 'Ajouter un professeur',
     newTitle: 'Nouveau professeur',
@@ -231,8 +252,9 @@ export default function Gestion() {
   }
 
   const remove = async (row) => {
-    if (!window.confirm(`Supprimer ${cfg.name(row)} ? L'élément restera restaurable.`)) return
     try {
+      const suite = (await cfg.avantSuppression?.(row)) ?? ''
+      if (!window.confirm(`Supprimer ${cfg.name(row)} ? ${suite}L'élément restera restaurable.`)) return
       await gql(`mutation ($id: ID!) { ${cfg.remove}(id: $id) { id } }`, { id: row.id })
       setError('')
       memoriserFocus(row.id)
@@ -244,8 +266,10 @@ export default function Gestion() {
 
   const restore = async (row) => {
     try {
-      await gql(`mutation ($id: ID!) { ${cfg.restore}(id: $id) { id } }`, { id: row.id })
-      setError('')
+      const data = await gql(`mutation ($id: ID!) { ${cfg.restore}(id: $id) { ${cfg.champsRestauration ?? 'id'} } }`, {
+        id: row.id,
+      })
+      setError(cfg.apresRestauration?.(row, data[cfg.restore]) || '')
       memoriserFocus(row.id)
       setReload((n) => n + 1)
     } catch (e) {

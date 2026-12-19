@@ -27,6 +27,9 @@ export const jourIso = (iso) => utc(iso).getUTCDay() || 7
 export const moisEnLettres = (mois) =>
   utc(`${mois}-01`).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric', timeZone: 'UTC' })
 
+// "2026-12-18" → "18/12/2026"
+export const dateChiffres = (iso) => iso.split('-').reverse().join('/')
+
 // "2026-12-18" → "18 déc. 2026"
 export const dateCourte = (iso) =>
   utc(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
