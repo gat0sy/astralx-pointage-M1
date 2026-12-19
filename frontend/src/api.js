@@ -29,4 +29,7 @@ export async function gql(query, variables = {}) {
   return json.data
 }
 
+// Refresh failed while older rows are still on screen: say so, the action itself may have worked.
+export const pasAJour = (e) => `La liste affichée n'est plus à jour : rechargez la page. ${e.message}`
+
 export const API_INJOIGNABLE = "Impossible de joindre l'API. Vérifiez que php artisan serve tourne."

@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
-import { gql } from '../api.js'
+import { useEffect, useRef, useState } from 'react'
+import { gql, pasAJour } from '../api.js'
 import { JOURS, aujourdhui, jourIso, nomComplet } from '../format.js'
+import { useFocusApresAction } from '../useFocusApresAction.js'
 import { useTolerance } from '../useTolerance.js'
 import ActionsPill from '../components/ActionsPill.jsx'
 import AffectationModal from '../components/AffectationModal.jsx'
@@ -50,8 +51,8 @@ export default function Affectations() {
   const jour = aujourdhui()
   const tolerance = useTolerance()
   const [reload, setReload] = useState(0)
-  // Result of the last list request; `key` says which request it answers.
-  const [result, setResult] = useState({ key: null, data: VIDE })
+  // Last answer received. It stays on screen during the next requests and is replaced in one go.
+  const [result, setResult] = useState({ loaded: false, failed: false, data: VIDE })
   const [error, setError] = useState('')
   // Only one filter active at a time: `mode` picks which value is used.
   const [mode, setMode] = useState('jour')
@@ -62,8 +63,13 @@ export default function Affectations() {
   const [popup, setPopup] = useState(null)
   const [pointing, setPointing] = useState(null) // id of the affectation being clocked in
 
-  const key = `${jour}|${reload}`
-  const loading = result.key !== key
+  const { failed } = result
+  const loading = !result.loaded && !failed // only before the very first answer
+  const onScreen = useRef(result)
+  useEffect(() => {
+    onScreen.current = result
+  }, [result])
+  const memoriserFocus = useFocusApresAction(result)
   const { affectations, professeurs, cours, classes, pointages } = result.data
 
   useEffect(() => {
@@ -72,7 +78,8 @@ export default function Affectations() {
       .then((data) => {
         if (ignore) return
         setResult({
-          key,
+          loaded: true,
+          failed: false,
           data: {
             affectations: [...data.affectations].sort(parCreneau),
             professeurs: [...data.professeurs].sort(parNom),
@@ -81,19 +88,21 @@ export default function Affectations() {
             pointages: data.pointages,
           },
         })
-        setError('')
       })
       .catch((e) => {
         if (ignore) return
-        setResult({ key, data: VIDE })
-        setError(e.message)
+        // A failed refresh keeps the rows; there is nothing to keep for a first load.
+        const keep = onScreen.current.loaded
+        if (!keep) setResult({ loaded: false, failed: true, data: VIDE })
+        setError(keep ? pasAJour(e) : e.message)
       })
     return () => {
       ignore = true
     }
-  }, [jour, key])
+  }, [jour, reload])
 
   const pointer = async (a) => {
+    if (pointing) return
     setPointing(a.id)
     setError('')
     try {
@@ -102,7 +111,10 @@ export default function Affectations() {
         { id: a.id },
       )
       if (p.statut === 'REFUSE') setError(`Pointage refusé — ${p.motif_refus}`)
-      const data = await gql(`query ($jour: Date!) { ${POINTAGES} }`, { jour })
+      const data = await gql(`query ($jour: Date!) { ${POINTAGES} }`, { jour }).catch((e) => {
+        throw new Error(pasAJour(e))
+      })
+      memoriserFocus(a.id)
       setResult((r) => ({ ...r, data: { ...r.data, pointages: data.pointages } }))
     } catch (e) {
       setError(e.message)
@@ -116,6 +128,8 @@ export default function Affectations() {
     if (!window.confirm(`Supprimer l'affectation « ${nom} » ?`)) return
     try {
       await gql('mutation ($id: ID!) { deleteAffectation(id: $id) { id } }', { id: a.id })
+      setError('')
+      memoriserFocus(a.id)
       setReload((n) => n + 1)
     } catch (e) {
       setError(e.message)
@@ -153,7 +167,7 @@ export default function Affectations() {
         <button
           type="button"
           className="btn btn-primary"
-          disabled={pointing !== null}
+          aria-busy={pointing === a.id}
           aria-label={`Pointer ${nomComplet(a.professeur)}, ${a.cours.intitule}`}
           onClick={() => pointer(a)}
         >
@@ -167,7 +181,7 @@ export default function Affectations() {
   if (loading) {
     content = <p className="table-status">Chargement…</p>
   } else if (affectations.length === 0) {
-    content = error ? null : (
+    content = failed ? null : (
       <EmptyState
         icon={<CalendarIcon size={26} />}
         title="Aucune affectation pour l'instant"
@@ -204,7 +218,7 @@ export default function Affectations() {
         </thead>
         <tbody>
           {visibles.map((a) => (
-            <tr key={a.id}>
+            <tr key={a.id} data-ligne={a.id}>
               <th scope="row">{nomComplet(a.professeur)}</th>
               <td>
                 <div>{a.cours.intitule}</div>
@@ -272,7 +286,7 @@ export default function Affectations() {
         <button
           type="button"
           className="btn btn-primary toolbar-end"
-          disabled={loading}
+          disabled={loading || failed}
           onClick={() => setPopup({ affectation: null })}
         >
           <PlusIcon />
@@ -280,7 +294,9 @@ export default function Affectations() {
         </button>
       </div>
 
-      <Alert onClose={() => setError('')}>{error}</Alert>
+      <Alert floating={!failed} onClose={() => setError('')}>
+        {error}
+      </Alert>
 
       {content && <div className="table-card">{content}</div>}
       <p className="note">L'heure du pointage est celle du serveur : elle n'est jamais envoyée par la page.</p>
@@ -295,6 +311,8 @@ export default function Affectations() {
           onClose={() => setPopup(null)}
           onSaved={() => {
             setPopup(null)
+            setError('')
+            if (popup.affectation) memoriserFocus(popup.affectation.id)
             setReload((n) => n + 1)
           }}
         />

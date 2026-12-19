@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { gql } from '../api.js'
 import { aujourdhui, dateAvecJour, dateCourte, moisEnLettres, nombre, nomComplet } from '../format.js'
 import Alert from '../components/Alert.jsx'
@@ -92,8 +92,9 @@ export default function Facturation() {
   const [professeurs, setProfesseurs] = useState(null) // null: not loaded yet
   const [professeurId, setProfesseurId] = useState('')
   const [mois, setMois] = useState(() => aujourdhui().slice(0, 7))
-  // Invoice found for `key` (professeur + month); facture is null when there is none.
-  const [result, setResult] = useState({ key: null, facture: null, failed: false })
+  // Last answer received, for `key` (professeur + month); facture is null when there is none.
+  // It stays on screen while another month or professeur loads, then is replaced in one go.
+  const [result, setResult] = useState({ key: null, mois: null, professeurId: null, facture: null, failed: false })
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
@@ -117,6 +118,9 @@ export default function Facturation() {
   // null while the form is incomplete (month cleared, no professeur).
   const key = professeurId && MOIS_VALIDE.test(mois) ? `${professeurId}|${mois}` : null
 
+  const changing = key !== null && result.key !== null && result.key !== key
+  const genererRef = useRef(null)
+
   useEffect(() => {
     if (!key) return
     let ignore = false
@@ -125,11 +129,11 @@ export default function Facturation() {
       mois,
     })
       .then((data) => {
-        if (!ignore) setResult({ key, facture: data.factures[0] ?? null, failed: false })
+        if (!ignore) setResult({ key, mois, professeurId, facture: data.factures[0] ?? null, failed: false })
       })
       .catch((e) => {
         if (ignore) return
-        setResult({ key, facture: null, failed: true })
+        setResult({ key, mois, professeurId, facture: null, failed: true })
         setError(e.message)
       })
     return () => {
@@ -144,6 +148,7 @@ export default function Facturation() {
 
   const generer = async (e) => {
     e.preventDefault()
+    if (busy || changing) return
     setBusy(true)
     setError('')
     try {
@@ -151,7 +156,7 @@ export default function Facturation() {
         `mutation ($id: ID!, $mois: String!) { genererFacture(professeur_id: $id, mois: $mois) { ${FACTURE} } }`,
         { id: professeurId, mois },
       )
-      setResult({ key, facture: data.genererFacture, failed: false })
+      setResult({ key, mois, professeurId, facture: data.genererFacture, failed: false })
     } catch (err) {
       setError(err.message)
     } finally {
@@ -159,16 +164,17 @@ export default function Facturation() {
     }
   }
 
-  const professeur = professeurs?.find((p) => p.id === professeurId)
+  const professeur = professeurs?.find((p) => p.id === result.professeurId)
 
   const supprimer = async () => {
-    const question = `Supprimer la facture de ${nomComplet(professeur)} pour ${moisEnLettres(mois)} ?`
+    const question = `Supprimer la facture de ${nomComplet(professeur)} pour ${moisEnLettres(result.mois)} ?`
     if (!window.confirm(question)) return
     setBusy(true)
     setError('')
     try {
       await gql('mutation ($id: ID!) { deleteFacture(id: $id) { id } }', { id: result.facture.id })
-      setResult({ key, facture: null, failed: false })
+      setResult((r) => ({ ...r, facture: null }))
+      genererRef.current.focus({ preventScroll: true }) // the delete button is gone
     } catch (err) {
       setError(err.message)
     } finally {
@@ -189,7 +195,7 @@ export default function Facturation() {
         />
       </div>
     )
-  } else if (key && result.key !== key) {
+  } else if (key && result.key === null) {
     content = <p className="table-status">Chargement…</p>
   } else if (key && result.facture) {
     content = <Facture facture={result.facture} professeur={professeur} busy={busy} onDelete={supprimer} />
@@ -201,7 +207,7 @@ export default function Facturation() {
         <EmptyState
           icon={<ReceiptIcon size={26} />}
           iconClass="accent-teal"
-          title={key ? `Pas encore de facture pour ${moisEnLettres(mois)}` : 'Pas encore de facture'}
+          title={key ? `Pas encore de facture pour ${moisEnLettres(result.mois)}` : 'Pas encore de facture'}
           text="Choisissez un professeur et un mois, puis cliquez sur « Générer la facture ». Seuls les pointages acceptés du mois sont comptés."
           note="Un mois sans pointage donne une facture à 0 FCFA."
         />
@@ -219,12 +225,12 @@ export default function Facturation() {
       </div>
 
       <form className="invoice-form" onSubmit={generer}>
-        <label className="lb field-prof">
+        <label className="lb field-prof" inert={busy}>
           Professeur
           <select
             className="f"
             required
-            disabled={busy || !professeurs?.length}
+            disabled={!professeurs?.length}
             value={professeurId}
             onChange={change(setProfesseurId)}
           >
@@ -235,7 +241,7 @@ export default function Facturation() {
             ))}
           </select>
         </label>
-        <label className="lb field-mois">
+        <label className="lb field-mois" inert={busy}>
           Mois
           <input
             className="f"
@@ -243,19 +249,20 @@ export default function Facturation() {
             required
             pattern="\d{4}-(0[1-9]|1[0-2])"
             placeholder="AAAA-MM"
-            disabled={busy}
             value={mois}
             onChange={change(setMois)}
           />
         </label>
-        <button type="submit" className="btn btn-primary" disabled={busy || !key}>
+        <button ref={genererRef} type="submit" className="btn btn-primary" disabled={!key} aria-busy={busy}>
           Générer la facture
         </button>
       </form>
 
-      <Alert onClose={() => setError('')}>{error}</Alert>
+      <Alert floating={professeurs !== null && !result.failed} onClose={() => setError('')}>
+        {error}
+      </Alert>
 
-      {content}
+      <div inert={changing}>{content}</div>
     </main>
   )
 }

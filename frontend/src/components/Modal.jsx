@@ -25,7 +25,7 @@ export default function Modal({ title, icon, wide, onClose, onSubmit, actions, c
     return () => {
       document.removeEventListener('keydown', onKey)
       document.body.style.overflow = overflow
-      if (opener instanceof HTMLElement) opener.focus()
+      if (opener instanceof HTMLElement) opener.focus({ preventScroll: true })
     }
   }, [])
 

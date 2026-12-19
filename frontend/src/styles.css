@@ -150,7 +150,7 @@ textarea {
 .page {
   max-width: 1160px;
   margin: 0 auto;
-  padding: 32px 24px 48px;
+  padding: 32px 24px 96px; /* bottom: room for the floating alert under the last row */
   display: flex;
   flex-direction: column;
   gap: 20px;
@@ -190,6 +190,19 @@ textarea {
 }
 .alert svg {
   flex: none;
+}
+
+/* Below the popups' backdrop (z-index 10). */
+.alert-floating {
+  position: fixed;
+  z-index: 5;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: min(720px, calc(100vw - 48px));
+  border: 1px solid #e8a29c;
+  box-shadow: 0 8px 28px rgba(16, 20, 28, 0.18);
 }
 
 /* ---------- Accueil ---------- */

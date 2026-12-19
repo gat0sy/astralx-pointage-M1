@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
-import { gql } from '../api.js'
+import { useEffect, useRef, useState } from 'react'
+import { gql, pasAJour } from '../api.js'
 import { nombre } from '../format.js'
+import { useFocusApresAction } from '../useFocusApresAction.js'
 import ActionsPill from '../components/ActionsPill.jsx'
 import Alert from '../components/Alert.jsx'
 import EmptyState from '../components/EmptyState.jsx'
@@ -140,8 +141,8 @@ export default function Gestion() {
   const [showDeleted, setShowDeleted] = useState(false)
   const [search, setSearch] = useState('')
   const [reload, setReload] = useState(0)
-  // Result of the last list request; `key` says which request it answers.
-  const [result, setResult] = useState({ key: null, rows: [] })
+  // Last list received. It stays on screen during the next requests and is replaced in one go.
+  const [result, setResult] = useState({ entity: null, rows: [], failed: false })
   const [error, setError] = useState('')
   // form: null (closed) or { id: null | string, values: { field: string } }
   const [form, setForm] = useState(null)
@@ -151,9 +152,17 @@ export default function Gestion() {
 
   const cfg = ENTITIES[entity]
 
-  const key = `${entity}|${showDeleted}|${reload}`
-  const loading = result.key !== key
-  const rows = result.rows
+  const { rows, failed } = result
+  const loading = result.entity === null // only before the very first answer
+  // The table follows the rows on screen: right after switching, they are still the previous
+  // entity's. It is inert until the new ones arrive, so that no action can hit the wrong entity.
+  const shown = ENTITIES[result.entity] ?? cfg
+  const switching = !loading && shown !== cfg
+  const onScreen = useRef(result)
+  useEffect(() => {
+    onScreen.current = result
+  }, [result])
+  const memoriserFocus = useFocusApresAction(result)
 
   useEffect(() => {
     let ignore = false
@@ -161,18 +170,19 @@ export default function Gestion() {
     gql(`{ ${cfg.query}${args} { ${cfg.fields} } }`)
       .then((data) => {
         if (ignore) return
-        setResult({ key, rows: [...data[cfg.query]].sort(cfg.sort) })
-        setError('')
+        setResult({ entity, rows: [...data[cfg.query]].sort(cfg.sort), failed: false })
       })
       .catch((e) => {
         if (ignore) return
-        setResult({ key, rows: [] })
-        setError(e.message)
+        // A failed refresh keeps the rows; there is nothing to keep for a first load.
+        const keep = onScreen.current.entity === entity && !onScreen.current.failed
+        if (!keep) setResult({ entity, rows: [], failed: true })
+        setError(keep ? pasAJour(e) : e.message)
       })
     return () => {
       ignore = true
     }
-  }, [cfg, showDeleted, key])
+  }, [cfg, entity, showDeleted, reload])
 
   const pickEntity = (key) => {
     setEntity(key)
@@ -210,6 +220,8 @@ export default function Gestion() {
         )
       }
       setForm(null)
+      setError('')
+      if (form.id != null) memoriserFocus(form.id)
       setReload((n) => n + 1)
     } catch (e) {
       setFormError(e.message)
@@ -223,6 +235,7 @@ export default function Gestion() {
     try {
       await gql(`mutation ($id: ID!) { ${cfg.remove}(id: $id) { id } }`, { id: row.id })
       setError('')
+      memoriserFocus(row.id)
       setReload((n) => n + 1)
     } catch (e) {
       setError(e.message)
@@ -233,6 +246,7 @@ export default function Gestion() {
     try {
       await gql(`mutation ($id: ID!) { ${cfg.restore}(id: $id) { id } }`, { id: row.id })
       setError('')
+      memoriserFocus(row.id)
       setReload((n) => n + 1)
     } catch (e) {
       setError(e.message)
@@ -241,19 +255,19 @@ export default function Gestion() {
 
   const needle = search.trim().toLowerCase()
   const visible = needle
-    ? rows.filter((r) => flatFields(cfg).some((f) => String(r[f.name] ?? '').toLowerCase().includes(needle)))
+    ? rows.filter((r) => flatFields(shown).some((f) => String(r[f.name] ?? '').toLowerCase().includes(needle)))
     : rows
 
   let content
   if (loading) {
     content = <p className="table-status">Chargement…</p>
   } else if (rows.length === 0) {
-    content = error ? null : (
+    content = failed ? null : (
       <EmptyState
-        icon={<cfg.Icon size={26} />}
-        title={cfg.emptyTitle}
-        text={cfg.emptyText}
-        actionLabel={cfg.addLabel}
+        icon={<shown.Icon size={26} />}
+        title={shown.emptyTitle}
+        text={shown.emptyText}
+        actionLabel={shown.addLabel}
         onAction={openAdd}
       />
     )
@@ -267,15 +281,15 @@ export default function Gestion() {
     )
   } else {
     content = (
-      <table className="t">
+      <table key={result.entity} className="t">
         <thead>
           <tr>
-            {cfg.columns.map((c) => (
+            {shown.columns.map((c) => (
               <th key={c.title} scope="col" style={{ width: c.width }} className={c.num ? 'num' : undefined}>
                 {c.title}
               </th>
             ))}
-            <th scope="col" className="num" style={{ width: entity === 'prof' ? '12%' : '16%' }}>
+            <th scope="col" className="num" style={{ width: result.entity === 'prof' ? '12%' : '16%' }}>
               Actions
             </th>
           </tr>
@@ -284,8 +298,8 @@ export default function Gestion() {
           {visible.map((r) => {
             const deleted = r.deleted_at != null
             return (
-              <tr key={r.id} className={deleted ? 'row-deleted' : undefined}>
-                {cfg.columns.map((c) =>
+              <tr key={r.id} data-ligne={r.id} className={deleted ? 'row-deleted' : undefined}>
+                {shown.columns.map((c) =>
                   c.head ? (
                     <th key={c.title} scope="row">
                       <div>{c.cell(r)}</div>
@@ -303,7 +317,7 @@ export default function Gestion() {
                       Restaurer
                     </button>
                   ) : (
-                    <ActionsPill name={cfg.name(r)} onEdit={() => openEdit(r)} onDelete={() => remove(r)} />
+                    <ActionsPill name={shown.name(r)} onEdit={() => openEdit(r)} onDelete={() => remove(r)} />
                   )}
                 </td>
               </tr>
@@ -340,7 +354,9 @@ export default function Gestion() {
         <p className="page-subtitle">Une suppression est logique : l'élément reste restaurable.</p>
       </div>
 
-      <Alert>{error}</Alert>
+      <Alert floating={!failed} onClose={() => setError('')}>
+        {error}
+      </Alert>
 
       <div className="toolbar">
         <IconToggleGroup label="Données" items={MODES} value={entity} onChange={pickEntity} />
@@ -360,7 +376,10 @@ export default function Gestion() {
           aria-pressed={showDeleted}
           aria-label="Afficher les supprimés"
           title="Afficher les supprimés"
-          onClick={() => setShowDeleted((v) => !v)}
+          onClick={() => {
+            setError('')
+            setShowDeleted((v) => !v)
+          }}
         >
           <TrashIcon />
           <span className="deleted-toggle-eye">
@@ -382,7 +401,11 @@ export default function Gestion() {
         </button>
       </div>
 
-      {content && <div className="table-card">{content}</div>}
+      {content && (
+        <div className="table-card" inert={switching}>
+          {content}
+        </div>
+      )}
 
       {form && (
         <Modal
