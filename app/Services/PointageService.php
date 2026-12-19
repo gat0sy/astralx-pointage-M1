@@ -35,7 +35,7 @@ class PointageService
                 => "Hors plage : pointage possible de {$ouverture->format('H:i')} à {$fermeture->format('H:i')}.",
             $this->dejaPointe($affectation, $maintenant)
                 => 'Déjà pointé pour cette séance.',
-            $this->dejaPointeSurCeCreneau($affectation, $maintenant)
+            Pointage::accepteSurLeCreneauDe($affectation, $maintenant->toDateString())->exists()
                 => "Ce professeur a déjà pointé aujourd'hui sur un créneau qui chevauche celui-ci.",
             default => null,
         };
@@ -54,22 +54,6 @@ class PointageService
             // Deux pointages acceptés arrivés au même instant : l'index de la base a bloqué le second.
             return Pointage::create(['statut' => 'REFUSE', 'motif_refus' => 'Déjà pointé pour cette séance.'] + $donnees);
         }
-    }
-
-    /**
-     * Pointage accepté du même professeur, le même jour, sur un créneau qui chevauche celui-ci,
-     * même si son affectation a été supprimée depuis : sinon, supprimer puis recréer une
-     * affectation déjà pointée ferait facturer deux fois la même séance.
-     */
-    private function dejaPointeSurCeCreneau(Affectation $affectation, Carbon $jour): bool
-    {
-        return Pointage::where('statut', 'ACCEPTE')
-            ->whereDate('date_cours', $jour->toDateString())
-            ->whereHas('affectation', fn ($q) => $q->withTrashed()
-                ->where('professeur_id', $affectation->professeur_id)
-                ->where('heure_debut', '<', $affectation->heure_fin)
-                ->where('heure_fin', '>', $affectation->heure_debut))
-            ->exists();
     }
 
     private function dejaPointe(Affectation $affectation, Carbon $jour): bool

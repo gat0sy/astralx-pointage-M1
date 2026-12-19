@@ -4,8 +4,10 @@ namespace Tests\Feature;
 
 use App\Models\Affectation;
 use App\Models\Classe;
+use App\Models\Parametre;
 use App\Models\Pointage;
 use App\Models\Professeur;
+use Database\Seeders\ParametreSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
@@ -147,5 +149,60 @@ class AffectationPointeeTest extends TestCase
         $this->assertCount(4, $dates);
         $this->assertCount(1, $dates->filter());
         $this->assertSame($requetes, $requetesApres);
+    }
+
+    private function restaurer(Pointage $pointage): TestResponse
+    {
+        return $this->graphQL('mutation ($id: ID!) { restorePointage(id: $id) { id } }', ['id' => $pointage->id]);
+    }
+
+    public static function modificationsApresSuppression(): array
+    {
+        return [
+            'jour' => [fn () => ['jour_semaine' => 3], "l'affectation n'a plus lieu ce jour de la semaine"],
+            'heure de début' => [fn () => ['heure_debut' => '09:00'], "l'heure du pointage n'est plus dans la plage autorisée pour ce cours"],
+            'période' => [fn () => ['date_fin' => '2026-10-31'], "sa date est en dehors de la période de l'affectation"],
+            // Ces deux-là changent la facture sans toucher au jour, à la plage ni à la période.
+            'heure de fin' => [fn () => ['heure_fin' => '12:00'], "son affectation a été modifiée depuis qu'il a été supprimé"],
+            'professeur' => [fn () => ['professeur_id' => Professeur::factory()->create()->id], "son affectation a été modifiée depuis qu'il a été supprimé"],
+        ];
+    }
+
+    #[DataProvider('modificationsApresSuppression')]
+    public function test_un_pointage_qui_ne_correspond_plus_a_l_affectation_n_est_pas_restaurable(\Closure $changement, string $raison): void
+    {
+        $pointage = $this->pointage('2026-11-03');
+        $pointage->delete();
+        $this->modifier($changement())->assertGraphQLErrorFree();
+
+        $this->restaurer($pointage)->assertGraphQLErrorMessage("Impossible de restaurer ce pointage : {$raison}.");
+        $this->assertSoftDeleted($pointage);
+    }
+
+    public function test_un_pointage_dont_le_creneau_a_ete_repointe_n_est_pas_restaurable(): void
+    {
+        $pointage = $this->pointage('2026-11-03');
+        $pointage->delete();
+        $this->pointage('2026-11-03');
+
+        $this->restaurer($pointage)->assertGraphQLErrorMessage('Impossible de restaurer ce pointage : ce professeur a un autre pointage accepté ce jour-là, sur le même créneau ou un créneau qui le chevauche.');
+    }
+
+    public function test_un_pointage_qui_correspond_toujours_est_restaurable(): void
+    {
+        $this->seed(ParametreSeeder::class);
+        $pointage = $this->pointage('2026-11-03');
+        $pointage->update(['pointe_at' => '2026-11-03 07:35:00']);
+        $refus = $this->pointage('2026-11-03', 'REFUSE');
+        $pointage->delete();
+        $refus->delete();
+
+        // Ni une nouvelle date de fin qui couvre encore la séance, ni une tolérance réduite ne l'empêchent.
+        $this->modifier($this->formulaire(['date_fin' => '2026-12-31']))->assertGraphQLErrorFree();
+        Parametre::where('cle', 'tolerance_minutes')->update(['valeur' => '10']);
+
+        $this->restaurer($pointage)->assertGraphQLErrorFree();
+        $this->assertNotSoftDeleted($pointage);
+        $this->restaurer($refus)->assertGraphQLErrorFree();
     }
 }

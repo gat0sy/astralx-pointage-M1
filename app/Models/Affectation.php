@@ -23,7 +23,7 @@ class Affectation extends Model
 
     protected function casts(): array
     {
-        return ['jour_semaine' => 'integer', 'date_debut' => 'date', 'date_fin' => 'date', 'supprimee_avec_professeur' => 'boolean'];
+        return ['jour_semaine' => 'integer', 'date_debut' => 'date', 'date_fin' => 'date', 'supprimee_avec_professeur' => 'boolean', 'seance_modifiee_at' => 'datetime'];
     }
 
     protected static function booted(): void
@@ -64,6 +64,10 @@ class Affectation extends Model
         $dernier = $this->dernierPointageAccepte()->first();
 
         if (! $dernier) {
+            if ($verrouModifie) {
+                $this->seance_modifiee_at = now(); // voir Pointage::verifierRestauration()
+            }
+
             return;
         }
 
